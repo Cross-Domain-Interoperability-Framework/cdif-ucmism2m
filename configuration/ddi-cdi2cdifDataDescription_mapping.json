@@ -1186,7 +1186,7 @@
         "mappingType": "new",
         "targetPackage": "Keys",
         "targetClass": "PrimaryKey",
-        "definition": "Primary key of the dataset: a cdif:Key whose cdif:isComposedOf is an ordered list of ComponentPosition entries, each indexing the InstanceVariable at that position in the key.",
+        "definition": "Primary key of the dataset: a cdif:PrimaryKey whose cdif:isComposedOf is an ordered list of ComponentPosition entries, each indexing the InstanceVariable at that position in the key.",
         "attribute": [
           {
             "name": "identifier",

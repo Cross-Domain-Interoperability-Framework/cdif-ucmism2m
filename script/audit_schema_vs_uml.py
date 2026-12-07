@@ -177,7 +177,6 @@ ALIASES = {
     "activity": "provactivity",       # prov:Activity ~ ProvActivity
     "place": "spatialextent",         # schema:Place wrapper ~ SpatialExtent
     "properinterval": "temporalextent",  # time:ProperInterval ~ TemporalExtent
-    "key": "primarykey",              # cdif:Key ~ DDI-CDI PrimaryKey (kept name)
     "componentposition": "primarykeycomponent",  # cdi:ComponentPosition ~ PrimaryKeyComponent
     "cdifphysicalmapping": "physicalmapping",  # resolver $def wrapper for the cdifPhysicalMapping BB ~ PhysicalMapping class
     "query-input": "queryinput",      # schema:query-input ~ Action_queryInput_PropertyValueSpecification role

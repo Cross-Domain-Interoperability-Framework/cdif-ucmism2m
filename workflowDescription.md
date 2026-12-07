@@ -475,7 +475,7 @@ Findings are bucketed:
 
 The audit knows the `Owner_role_Target` association naming convention and a few
 naming aliases (`schema:Place`~`SpatialExtent`, `time:ProperInterval`~`TemporalExtent`,
-`cdif:Key`~`PrimaryKey`, `prov:Activity`~`ProvActivity`). Current state: Codelist /
+`prov:Activity`~`ProvActivity`). Current state: Codelist /
 Core / Discovery have **0** real gaps; DataDescription has 1 (`cdi:indexes`, part of
 the Key/ComponentPosition structure kept as `PrimaryKey`); DataStructure's residue is
 DDI-CDI datatype-internal flattening, association naming variants, and one
@@ -484,7 +484,7 @@ out-of-profile reference (`refersTo` → ReferenceValue).
 ### Modelling decisions captured this round
 
 - **WebAPI / OpenAPI action machinery** (`potentialAction` → `EntryPoint` / `PropertyValueSpecification`) is **not** modelled — the `WebAPI` class plus `termsOfService`/`serviceType` are kept, but the schema.org service-description tree is treated as intentional union-policy absence.
-- **Keys** keep the DDI-CDI `PrimaryKey` / `PrimaryKeyComponent` naming (shared with DataStructure's `correspondsTo` wiring) rather than the BB's `cdif:Key` / `ComponentPosition`.
+- **Keys** keep the DDI-CDI `PrimaryKey` / `PrimaryKeyComponent` naming (shared with DataStructure's `correspondsTo` wiring) where the BB has `cdif:PrimaryKey` / `ComponentPosition`.
 - **`dcterms:*` alternates** (`relation`/`created`/`modified`/`rights`) are not modelled — CDIF prefers the `schema:` equivalents (`dcterms:conformsTo` is the modelled exception).
 
 ## Cross-references and provenance

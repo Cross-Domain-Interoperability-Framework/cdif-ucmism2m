@@ -196,7 +196,7 @@ Browser features:
   (future work). Mirrors the `action`/`actionResult`/`webAPI`
   BBs. Audit: `query-input` ~ `Action_queryInput_PropertyValueSpecification` (ALIAS,
   since association names can't contain `-`).
-- **Keys keep DDI-CDI `PrimaryKey`/`PrimaryKeyComponent` naming**, not `cdif:Key`/`ComponentPosition`.
+- **Keys keep DDI-CDI `PrimaryKey`/`PrimaryKeyComponent` naming**; the schema's class is `cdif:PrimaryKey`, with `ComponentPosition` members.
 - **DataStructure hierarchy via generalization, not duplication.** `DataStructureComponent`
   is abstract with the component types (`Identifier`/`Measure`/`Attribute`/`Dimension`/
   `VariableValue`) generalizing it; `Wide`/`Long`/`DimensionalDataStructure` generalize the
