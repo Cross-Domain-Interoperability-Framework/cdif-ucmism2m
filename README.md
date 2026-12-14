@@ -42,6 +42,46 @@ This repository is a CDIF fork of Joachim Wackerow's UCMIS-M2M project (https://
 | `datatypeSubstitutions` | `transformation` | rewrite synthetic target class properties whose type points at a named source DataType (`InternationalString` → `String`, `ControlledVocabularyEntry` → `Concept`, `NonDdiIdentifier` → `Identifier`, …); applied in two places (synthetic targets + transitive closure walker); cascades through `composes` |
 | `excludeDatatypes` | `transformation` | drop properties typed by named source DataTypes (`BibliographicName`, `RationaleDefinition`, `Selector`, …) |
 
+### v1.2 schema additions — source-vocabulary provenance
+
+Validated against `configuration/ucmis_mapping_configuration.schema.v1.2.json`:
+
+| Field | Where | Purpose |
+|---|---|---|
+| `sourceUri` | class, attribute, association | compact-prefix (`schema:name`, `skos:prefLabel`, `cdi:Variable_has_UnitType`, `prov:used`, `cdif:isDefinedBy_RepresentedVariable`) or full URI of the upstream vocabulary term. Drives the RST documentation augmenter (see below). |
+| `cdifBookUri` | class, attribute, association | URL (usually a fragment anchor) to the cdifbook section that documents the element. Populates the CDIF Reference line. |
+
+### Source-vocabulary definitions embedded in the emitted XMI
+
+Each `sourceUri` / `cdifBookUri` is consumed by the **RST documentation augmenter** in the generator (`cdif-umlmodel/cdifjsonxmi/rst_augment.py`, `rst_documentation.py`, `definition_lookup.py`). Before XMI emit, the augmenter rewrites every element's `definition:` into a structured reStructuredText body of the form:
+
+```
+Documentation
+=============
+
+Original
+--------
+  Reference    sourceUri
+  Definition   rdfs:comment / skos:definition / schema:description / cdi:* from the source vocab
+  Scope        Domain / Range for properties; subClassOf for classes
+
+CDIF
+----
+  Definition   description from the profile's resolvedSchema.json, matched by property name
+  Scope        the config's `definition:` (suppressed if whitespace-equal to CDIF Definition)
+  Reference    cdifBookUri
+```
+
+The `Original` section resolves `sourceUri` against a pre-parsed index of schema.org (JSON-LD), SKOS (RDF/XML), PROV/DCAT/DCTerms/DQV/SPDX/GeoSPARQL (Turtle), and the DDI-CDI canonical XMI (~4960 terms). The lookup falls back `cdif:X → cdi:<OwnerClass>_<X> → cdi:X → progressive stripping` so target-qualified variants like `cdif:isDefinedBy_RepresentedVariable` still find their DDI-CDI compound-key counterpart. The RST body lands verbatim in the `<packagedElement>`'s `<ownedComment><body>` in the emitted XMI, and the local HTML browser renders it back out as `<h4>/<h5>/<h6>` sections (see below).
+
+**Populating the fields.** Three helper scripts in `script/` support bulk annotation:
+
+| Script | What it does |
+|---|---|
+| `_uri_lookup.py` | tables: `NAME_URIS` (attribute/role → URI), `CLASS_URIS` (class → URI), `PROFILE_OVERRIDES` (per-profile disambiguation), `CDI_CLASS_ATTRS` (class-scoped `cdi:<Class>-<attr>` fallback) |
+| `_annotate_all_configs.py` | walks every mapping config and writes `sourceUri` fields using the lookup tables; `--force` to overwrite existing values |
+| `_report_unresolved.py` | dumps per-config lists of element names the lookup could not resolve |
+
 ### Canonical Eclipse-XMI conventions (generator behavior)
 
 Beyond the config fields above, the emitter applies three Eclipse-XMI conventions (from Joachim Wackerow's review of the generated XMI):
@@ -63,7 +103,7 @@ It diffs each profile's composed `resolvedSchema.json` against the **generated X
 
 Beyond *presence*, each class's **attribute set should match its building block** — not the fuller schema.org/DDI vocabulary. A 2026 pass realigned all Core classes to their BBs (e.g. Person, Organization, DataDownload, CatalogRecord; `ProvActivity` is just `prov:used` because Core uses the `generatedBy` BB, not the richer `provActivity`/`cdifProvActivity` reserved for cdifComplete/cdifXAS). The throwaway helper `script/_audit_core_vs_bb.py` compares a config's attributes + associations + inheritance against the BB `resolvedProperties.json`.
 
-The model browser (`build-docs.ps1` → `metadataBuildingBlocks/cdif-uml-model/`) renders class-typed attributes as **linked association boxes** and adds a JSON-serialization note to the union classes (DefinedTerm/Identifier/Reference/AdditionalProperty). Overview class boxes are **colored by originating profile** (Core/Discovery/DataDescription/DataStructure/Codelist) with a legend, and a **"Hide inherited (Core/Discovery)" toggle** swaps the full overview for a pre-rendered simplified one; that choice is persisted per page so drilling into a class and pressing the diagram Back button returns to the same view. To support coloring, `build-docs.ps1` builds a class→origin-profile registry **before** the PlantUML emit, and a final step **normalizes the emitted tree to LF** (the emitter writes CRLF on Windows, but `metadataBuildingBlocks/.gitattributes` is `eol=lf`). SVG re-render is **content-hash gated** via a gitignored `_render_cache.json` per profile (an earlier mtime check silently committed stale diagrams), so a `.pu` re-renders only when its content actually changes; interactive diagrams are clipped to their box (`contain:paint`) so panning never paints the graph over surrounding text. See [`AGENTS.md`](AGENTS.md) for the full model-browser pipeline.
+The model browser (`build-docs.ps1` → `metadataBuildingBlocks/cdif-uml-model/`) renders class-typed attributes as **linked association boxes** and adds a JSON-serialization note to the union classes (DefinedTerm/Identifier/Reference/AdditionalProperty). Overview class boxes are **colored by originating profile** (Core/Discovery/DataDescription/DataStructure/Codelist) with a legend, and a **"Hide inherited (Core/Discovery)" toggle** swaps the full overview for a pre-rendered simplified one; that choice is persisted per page so drilling into a class and pressing the diagram Back button returns to the same view. To support coloring, `build-docs.ps1` builds a class→origin-profile registry **before** the PlantUML emit, and a final step **normalizes the emitted tree to LF** (the emitter writes CRLF on Windows, but `metadataBuildingBlocks/.gitattributes` is `eol=lf`). The browser also **parses the augmenter's RST `ownedComment` bodies** (`Documentation / Original / CDIF` with `===`/`---`/`...` underline levels) into styled `<h4>/<h5>/<h6>` sections via `_rst_body_to_html`, so Class pages and attribute tables show the same structured documentation that lands in the emitted XMI. SVG re-render is **gated by a cache entry of `{pu_hash, svg_mtime}`** in a gitignored `_render_cache.json` per profile: a `.pu` re-renders when its content hash changes OR when the SVG on disk is replaced (e.g., `git checkout` restores a committed SVG under a newer `.pu`); interactive diagrams are clipped to their box (`contain:paint`) so panning never paints the graph over surrounding text. See [`AGENTS.md`](AGENTS.md) for the full model-browser pipeline.
 
 ### The union-type problem — and the CDIF solution
 

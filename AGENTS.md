@@ -29,8 +29,10 @@ it's in `cdif-umlmodel/cdifjsonxmi/uml_to_schema.py`.
 - **Source XMI (DDI-CDI 1.1beta):** `../ucmis.m2t/model/ddi-cdi_1-1beta_canonical-unique-names.xmi` (sibling clone, *outside* this repo; a 1.0 copy is in `model/` for reference).
 - **Generator:** `../cdif-umlmodel/cdifjsonxmi/uml_to_schema.py`
 - **Configs:** `configuration/ddi-cdi2cdif<Profile>_mapping.json`
-- **Config schema (v1.1):** `configuration/ucmis_mapping_configuration.schema.v1.1.json`
+- **Config schema (v1.2):** `configuration/ucmis_mapping_configuration.schema.v1.2.json` (adds `sourceUri` + `cdifBookUri`; v1.1 still present for reference)
 - **Audit:** `script/audit_schema_vs_uml.py`
+- **RST augmenter (in the generator repo):** `../cdif-umlmodel/cdifjsonxmi/{rst_augment,rst_documentation,definition_lookup}.py`
+- **Batch annotator:** `script/_annotate_all_configs.py` + `script/_uri_lookup.py` + `script/_report_unresolved.py`
 - **Orchestrator (XMI + PlantUML + HTML, all profiles):** `script/build-docs.ps1`
 - **Output:** `generated/<lower-acronym>_<major>-<minor>_canonical-unique-names.xmi`
 - **Profile JSON Schemas (for the audit):** `../metadataBuildingBlocks/_sources/profiles/cdifCompositeProfile/<NewName>/resolvedSchema.json` (composite profiles: BasicDiscovery, BasicDataDescription, DataDescriptionWithStructure, XASdata, cdifComplete). Core's is under `_sources/profiles/cdifProfile/cdifCore/`. The archived Codelist profile lives under `_sources/profiles/archive/CDIFCodelistProfile/`.
@@ -53,21 +55,33 @@ it's in `cdif-umlmodel/cdifjsonxmi/uml_to_schema.py`.
 5. **Validate** against the schema:
    ```python
    import json, jsonschema
-   s=json.load(open('configuration/ucmis_mapping_configuration.schema.v1.1.json'))
+   s=json.load(open('configuration/ucmis_mapping_configuration.schema.v1.2.json'))
    c=json.load(open('configuration/ddi-cdi2cdif<Profile>_mapping.json'))
    jsonschema.validate(c,s)
    ```
-6. **Regenerate** the profile (and any that `compose` it):
+6. **Annotate `sourceUri` fields** (needed for the augmenter to populate the
+   Original section):
+   ```powershell
+   python script/_annotate_all_configs.py          # fill missing sourceUris in every config
+   python script/_report_unresolved.py <Profile>   # list names the lookup could not resolve
+   ```
+   Add anything missing to `NAME_URIS` / `CLASS_URIS` / `PROFILE_OVERRIDES` /
+   `CDI_CLASS_ATTRS` in `script/_uri_lookup.py`, then re-run. `_annotate_all_configs.py`
+   uses `setdefault` so hand-patched values are preserved; pass `--force` to overwrite.
+7. **Regenerate** the profile (and any that `compose` it):
    ```bash
    python ../cdif-umlmodel/cdifjsonxmi/uml_to_schema.py \
      --xmi ../../ucmis.m2t/model/ddi-cdi_1-1beta_canonical-unique-names.xmi \
      --config configuration/ddi-cdi2cdif<Profile>_mapping.json \
      --emit-uml generated/<lower-acronym>_<major>-<minor>_canonical-unique-names.xmi
    ```
-   Confirm the XMI is well-formed (`xml.dom.minidom.parse`).
-7. **Re-audit** until `REAL GAPS` is zero or a documented residue.
-8. **Update** `generated/README.md` (file size + class list).
-9. **Commit** the config + regenerated XMI(s) + README together.
+   Confirm the XMI is well-formed (`xml.dom.minidom.parse`) and that each
+   `<ownedComment><body>` carries the RST `Documentation / Original / CDIF`
+   structure (missing Original sections usually mean the `sourceUri` lookup
+   failed — see step 6).
+8. **Re-audit** until `REAL GAPS` is zero or a documented residue.
+9. **Update** `generated/README.md` (file size + class list).
+10. **Commit** the config + regenerated XMI(s) + README together.
 
 To add a *new* profile: author the config (copy an existing one), set
 `targetModel` (acronym, version, uri, `composes`), add it to the `$profiles`
@@ -167,8 +181,17 @@ Browser features:
 - Interactive diagrams (zoom/pan/copy) are clipped to their box via
   `position:relative` + `contain:paint` on `.diagram-viewport`, so panning never
   paints the graph over surrounding text or the sticky controls.
-- SVG re-render is **content-hash gated** via a gitignored `_render_cache.json`
-  per profile (records only successful renders; a fresh clone renders once).
+- SVG re-render is gated by `{pu_hash, svg_mtime}` entries in a gitignored
+  `_render_cache.json` per profile. A `.pu` re-renders when its content hash
+  changes OR when the SVG on disk has been replaced since the last recorded
+  render — so a `git checkout` that restores a committed SVG under a newer
+  `.pu` is detected and correctly re-rendered. (Earlier content-hash-only
+  schemes silently kept the stale SVG.) A fresh clone renders once.
+- The augmenter's RST `ownedComment` bodies (`Documentation / Original / CDIF`)
+  are parsed into styled `<h4>/<h5>/<h6>` sections by `_rst_body_to_html` on
+  both the Class page Definition block and the Attributes table Description
+  column, so the browser shows the same structured documentation that lands
+  in the emitted XMI.
 
 ## Decisions in force (don't silently reverse)
 
