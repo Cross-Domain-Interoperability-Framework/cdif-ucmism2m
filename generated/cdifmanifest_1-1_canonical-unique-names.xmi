@@ -170,7 +170,7 @@ CDIF
 
 Definition
 ..........
-Profile module for packages: the resources that make up a dataset and where to retrieve each of them. Marks the catalog record as conformant to the CDIF manifest spec (https://w3id.org/cdif/manifest/1.1) and declares schema:hasPart in the two places a package needs it — on the Dataset, for parts that are independently accessible at their own addresses, and on a schema:distribution item, for component files inside an archive (ZIP, etc.) that have no address of their own. Both part shapes carry schema:about, so a part that describes another — a codebook, a data dictionary, a metadata sidecar — can say which one. The base schema:distribution anyOf [DataDownload, WebAPI] contributed by cdifCore is preserved — this BB only adds property constraints, no new anyOf branch. (Merged from the previous cdifProfile/cdifArchive BB, which held only the $defs for ArchivePart; everything now lives here.)
+Profile module for packages: the resources that make up a dataset and where to retrieve each of them. Marks the catalog record as conformant to the CDIF manifest spec (https://w3id.org/cdif/manifest/2.0) and declares schema:hasPart in the two places a package needs it — on the Dataset, for parts that are independently accessible at their own addresses, and on a schema:distribution item, for component files inside an archive (ZIP, etc.) that have no address of their own. Both part shapes carry schema:about, so a part that describes another — a codebook, a data dictionary, a metadata sidecar — can say which one. The base schema:distribution anyOf [DataDownload, WebAPI] contributed by cdifCore is preserved — this BB only adds property constraints, no new anyOf branch. (Merged from the previous cdifProfile/cdifArchive BB, which held only the $defs for ArchivePart; everything now lives here.)
 
 Scope
 .....
@@ -206,6 +206,10 @@ CDIF
 
 Definition
 ..........
+identifier for organization
+
+Scope
+.....
 @id.
 </body>
                   </ownedComment>
@@ -310,6 +314,10 @@ CDIF
 
 Definition
 ..........
+An identifier for a standard or specification that the distribution conforms to. Recommended to enable machine-actionable data access.
+
+Scope
+.....
 dcterms:conformsTo.
 </body>
                   </ownedComment>
@@ -499,6 +507,10 @@ CDIF
 
 Definition
 ..........
+identifier for organization
+
+Scope
+.....
 @id - typically a hash-anchor.
 </body>
                   </ownedComment>
@@ -737,7 +749,7 @@ CDIF
 
 Definition
 ..........
-The part this one is about. Use it on a part that describes another -- a codebook, a data dictionary, a quality report, a metadata sidecar -- so that a consumer can tell WHICH part it documents rather than only that both are in the package. Equivalent in this use to cito:documents, which is how OAI-ORE packages express the same relationship; schema:subjectOf is the declared inverse.
+For metadata sidecar files, references the data file this metadata describes.
 
 Scope
 .....
@@ -782,10 +794,6 @@ CDIF
 
 Definition
 ..........
-File size as a QuantitativeValue.
-
-Scope
-.....
 schema:size.
 </body>
                   </ownedComment>
@@ -850,7 +858,7 @@ CDIF
 
 Definition
 ..........
-Links variables to their physical representation in this dataset.
+Links variables to their physical representation in this dataset. Required, with at least one mapping (review A2, 2026-12-03).
 
 Scope
 .....
@@ -959,7 +967,7 @@ CDIF
 
 Definition
 ..........
-Numeric size value.
+Width in pixels.
 
 Scope
 .....
@@ -1004,7 +1012,7 @@ CDIF
 
 Definition
 ..........
-Unit of measure for size (e.g. 'byte').
+Unit of measure (e.g. 'pixel').
 
 Scope
 .....
@@ -1155,6 +1163,22 @@ CDIF
 
 Definition
 ..........
+schema.org Defined Term schema.
+
+**Union-type policy:** In CDIF profile UML models an attribute typed as
+schema:DefinedTerm is represented by a single attribute of that class type.
+The JSON Schema implementation permits the property value to be EITHER a
+plain string (interpreted as schema:name or schema:termCode in the default
+vocabulary) OR a full schema:DefinedTerm object (with explicit @type, name,
+identifier, termCode, inDefinedTermSet). Consumers should accept either form.
+
+Note that this differs from the cdif Concept policy: a Concept (skos:Concept)
+in CDIF profiles MUST be a controlled-vocabulary entry (object form or
+@id-reference) — plain strings are not permitted for Concept-typed values
+because vocabulary identity cannot be recovered from an unscoped label.
+
+Scope
+.....
 schema:DefinedTerm - a term from a controlled vocabulary (DefinedTermSet).
 </body>
                </ownedComment>
@@ -1187,6 +1211,10 @@ CDIF
 
 Definition
 ..........
+identifier for organization
+
+Scope
+.....
 @id.
 </body>
                   </ownedComment>
@@ -1271,7 +1299,7 @@ CDIF
 
 Definition
 ..........
-Filename of the component file within the archive.
+text label for the term that is useful to human user
 
 Scope
 .....
@@ -1315,7 +1343,7 @@ CDIF
 
 Definition
 ..........
-Name for the controlled vocabulary responsible for this keyword.
+The controlled vocabulary responsible for this keyword, as EITHER a plain URI string identifying the vocabulary, OR an object reference ({"@id": "&lt;uri&gt;"}) to a vocabulary defined elsewhere in the document. Both forms are already in use across CDIF profiles and downstream ADA building blocks; permitting only the string form made the object form - the natural JSON-LD spelling of a reference - invalid, while this class's own union-type policy above explicitly anticipates both.
 
 Scope
 .....
@@ -1383,6 +1411,10 @@ CDIF
 
 Definition
 ..........
+identifier for organization
+
+Scope
+.....
 @id.
 </body>
                   </ownedComment>
@@ -1429,6 +1461,10 @@ CDIF
 
 Definition
 ..........
+Defines implementation-specific properties for the representation of a variable in a dataset. Aligned with CDIF 2026 schema using DDI-CDI flat per-column mapping structure.
+
+Scope
+.....
 Generic per-field physical mapping with column index, format, and numeric-format details.
 </body>
                </ownedComment>
@@ -1770,6 +1806,10 @@ CDIF
 
 Definition
 ..........
+Index of the first element/column (TabularTextDataSet.arrayBase).
+
+Scope
+.....
 cdi:arrayBase.
 </body>
                   </ownedComment>
@@ -1880,6 +1920,10 @@ CDIF
 
 Definition
 ..........
+identifier for organization
+
+Scope
+.....
 @id.
 </body>
                   </ownedComment>
@@ -2019,6 +2063,10 @@ CDIF
 
 Definition
 ..........
+identifier for organization
+
+Scope
+.....
 @id.
 </body>
                   </ownedComment>
@@ -2131,6 +2179,10 @@ CDIF
 
 Definition
 ..........
+identifier for organization
+
+Scope
+.....
 @id.
 </body>
                   </ownedComment>
@@ -2195,6 +2247,10 @@ CDIF
 
 Definition
 ..........
+identifier for organization
+
+Scope
+.....
 @id - same as the ArchivePart (co-typing).
 </body>
                   </ownedComment>
@@ -2272,6 +2328,10 @@ CDIF
 
 Definition
 ..........
+Field delimiter (e.g., "," or tab).
+
+Scope
+.....
 csvw:delimiter.
 </body>
                   </ownedComment>
@@ -2307,10 +2367,6 @@ CDIF
 
 Definition
 ..........
-Schema constraint is that one of {'isDelimited','isFixedWidth'} must be present with a True value; the other one may be present or omitted, but if present must have a false value.
-
-Scope
-.....
 cdi:isDelimited.
 </body>
                   </ownedComment>
@@ -2503,6 +2559,10 @@ CDIF
 
 Definition
 ..........
+identifier for organization
+
+Scope
+.....
 @id - same as the ArchivePart (co-typing).
 </body>
                   </ownedComment>
@@ -2620,6 +2680,10 @@ CDIF
 
 Definition
 ..........
+identifier for organization
+
+Scope
+.....
 @id - same as the ArchivePart (co-typing).
 </body>
                   </ownedComment>

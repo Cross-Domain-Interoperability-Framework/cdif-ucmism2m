@@ -365,7 +365,7 @@ CDIF
 
 Definition
 ..........
-Status of this activity
+Status of this activity. Written as the CDIF CURIE (schema:CompletedActionStatus) or the full schema.org IRI (http:// or https://schema.org/CompletedActionStatus); the schema.org validator rejects the CURIE and accepts the full IRI.
 
 Scope
 .....
@@ -541,7 +541,7 @@ CDIF
 
 Definition
 ..........
-Methodology or protocol for this activity
+The plan the activity followed, or the procedure as it was performed. The {@id} reference form is the link to the plan (a protocol, method or workflow definition described elsewhere; CDIF defines no inline plan object). An inline HowTo is the procedure as performed; when the activity also followed a plan, that HowTo links the plan with schema:isBasedOn. One path finds the plan in both cases: prov:wasGeneratedBy/schema:actionProcess/schema:isBasedOn?
 
 Scope
 .....
@@ -629,7 +629,7 @@ CDIF
 
 Definition
 ..........
-Entities the activity used. Per PROV-O each value denotes a prov:Entity. An item may be (1) a string URI or free-text reference, (2) an {@id} reference, (3) an inline entity object carrying an @type that includes prov:Entity plus a schema.org type for the kind of thing used, e.g. ["prov:Entity","schema:Thing"] (instrument), ["prov:Entity","schema:CreativeWork"] (method/protocol), or ["prov:Entity","schema:SoftwareApplication"] (software), or (4) a role-keyed wrapper naming what was used through one of the recognized "used" relations (schema:instrument, bios:computationalTool, prov:reagent). Base leaves the wrapped value loose; profiles/extensions (e.g. cdifProvActivity, adaProduct) pin its shape (Instrument, ComputationalTool, Reagent, ...).
+Entities the activity used. Optional. Each item is a string (an IRI or a free-text name) or an object that identifies the entity by @id. The @id reference is deliberately NOT sealed: an extending profile may describe the entity in place as long as it keeps the @id, and a profile that wants only bare references can seal it itself. Role-keyed wrappers (an object whose key names a role, with no @id) are not accepted; in the schema.org implementation what an activity used is recorded with schema:instrument and schema:object instead.
 
 Scope
 .....
@@ -1226,7 +1226,7 @@ CDIF
 
 Definition
 ..........
-For more granularity on how a person contributed to a Dataset, use schema:Role. The schema.org documentation does not state that the Role type is an expected data type of author, creator and contributor, but that is addressed in this blog post (http://blog.schema.org/2014/06/introducing-role.html). see https://github.com/ESIPFed/science-on-schema.org/blob/develop/guides/Dataset.md#roles-of-people
+For more granularity on how a person contributed to a Dataset, use schema:Role. The schema.org documentation does not state that the Role type is an expected data type of author, creator and contributor, but that is addressed in this blog post (http://blog.schema.org/2014/06/introducing-role.html). see https://github.com/ESIPFed/science-on-schema.org/blob/develop/guides/Dataset.md#roles-of-people. The Role holds the agent under the property it sits under, as schema.org's Role pattern and validator.schema.org require -- schema:contributor inside a contributor Role, schema:agent inside an activity's agent Role, schema:participant inside a participant Role. At least one is required.
 
 Scope
 .....
@@ -1647,7 +1647,7 @@ CDIF
 
 Definition
 ..........
-other identifiers for the person
+other identifiers for the place, e.g. its entries in other gazetteers
 
 Scope
 .....
@@ -1771,7 +1771,7 @@ CDIF
 
 Definition
 ..........
-Date this metadata record was last modified (ISO 8601).
+Date this metadata record was last modified (ISO 8601; YYYY, YYYY-MM, YYYY-MM-DD, or a date-time such as 2024-05-17T13:45:00Z).
 
 Scope
 .....
@@ -2061,7 +2061,7 @@ CDIF
 
 Definition
 ..........
-Links to related resources (manuals, datasheets, calibration records, related instruments).
+Links to related resources (manuals, datasheets, calibration records, related instruments), each naming how the target relates to the instrument. Uses the same linkRole block as cdifCore; before 2026-09-23 this property was a labeled link here and a LinkRole there.
 
 Scope
 .....
@@ -2791,6 +2791,10 @@ CDIF
 
 Definition
 ..........
+registered MIME types are expected; an array of strings since 2026-12-14
+
+Scope
+.....
 schema:encodingFormat - MIME type or other media-type identifier.
 </body>
                   </ownedComment>
@@ -3518,6 +3522,10 @@ CDIF
 
 Definition
 ..........
+The entry point being linked to. Deliberately not sealed: real targets also carry schema:httpMethod, schema:urlTemplate, schema:contentType and domain-specific properties, and JSON-LD is open-world.
+
+Scope
+.....
 schema:target - the request target (endpoint and syntax) used to invoke the Action.
 </body>
                   </ownedComment>
@@ -3952,6 +3960,10 @@ CDIF
 
 Definition
 ..........
+registered MIME types are expected; an array of strings since 2026-12-14
+
+Scope
+.....
 schema:encodingFormat - MIME type(s) of the response serialization.
 </body>
                   </ownedComment>
@@ -4107,6 +4119,10 @@ CDIF
 
 Definition
 ..........
+Machine-readable name for the parameter, for serialization and for binding a form control to it.
+
+Scope
+.....
 schema:valueName - the parameter name as used in the urlTemplate.
 </body>
                   </ownedComment>
@@ -4428,7 +4444,7 @@ CDIF
 
 Definition
 ..........
-Text description of what this activity did
+additional information about the agent or their relation to the described resource
 
 Scope
 .....
@@ -4472,7 +4488,7 @@ CDIF
 
 Definition
 ..........
-other labels by which the person might be known
+other labels by which the person might be known, as an array of strings. A single plain string was also accepted until 2026-12-14.
 
 Scope
 .....
@@ -4560,7 +4576,7 @@ CDIF
 
 Definition
 ..........
-restrict to email only. Schema.org allows telephone and postal contacts as well
+An email address or a contact web page (a form, an issue tracker), or both; at least one is required. Schema.org also allows telephone and postal contacts. A URL-only contact is ordinary in DCAT (a vcard:Kind with only vcard:hasURL), so requiring email made such records invalid.
 
 Scope
 .....
@@ -4888,7 +4904,7 @@ CDIF
 
 Definition
 ..........
-other labels by which the organization might be known
+other labels by which the organization might be known, as an array of strings. A single plain string was also accepted until 2026-12-14.
 
 Scope
 .....
@@ -4932,7 +4948,7 @@ CDIF
 
 Definition
 ..........
-Text description of what this activity did
+additional information about the agent or their relation to the described resource
 
 Scope
 .....
@@ -5405,7 +5421,7 @@ CDIF
 
 Definition
 ..........
-Name for the controlled vocabulary responsible for this keyword.
+The controlled vocabulary responsible for this keyword, as EITHER a plain URI string identifying the vocabulary, OR an object reference ({"@id": "&lt;uri&gt;"}) to a vocabulary defined elsewhere in the document. Both forms are already in use across CDIF profiles and downstream ADA building blocks; permitting only the string form made the object form - the natural JSON-LD spelling of a reference - invalid, while this class's own union-type policy above explicitly anticipates both.
 
 Scope
 .....
@@ -5452,10 +5468,10 @@ Definition
 Properties for a schema.org identifier (schema:PropertyValue pattern).
 **Union-type policy:** In CDIF profile UML models an attribute typed as
 schema:Identifier / schema:PropertyValue is represented by a single attribute
-of that class type. The JSON Schema implementation permits the property value
-to be EITHER a plain string (interpreted as the bare identifier value) OR a
-full schema:PropertyValue object (with explicit @type, propertyID, value).
-Consumers should accept either form.
+of that class type. This block is the schema:PropertyValue object: @type and
+schema:value or schema:url are required. A plain string is accepted only where
+the using schema adds its own string branch, as cdifCore does for the
+Dataset's schema:identifier (review IG-1.5-schemaIdentifier).
 
 Scope
 .....
@@ -6021,10 +6037,6 @@ CDIF
 
 Definition
 ..........
-URI of the related resource (DCAT canonical pointer to what is being related to; distinct from schema:url which is the presentation URL inherited from labeledLink).
-
-Scope
-.....
 dcterms:relation - canonical URI of the related resource (distinct from schema:url, the presentation URL).
 </body>
                   </ownedComment>
@@ -6064,10 +6076,6 @@ CDIF
 
 Definition
 ..........
-Role of the related resource as a SKOS Concept (DCAT canonical role slot).
-
-Scope
-.....
 dcat:hadRole - role of the related resource, as a controlled term (SKOS Concept / DefinedTerm).
 </body>
                   </ownedComment>
@@ -6468,10 +6476,6 @@ CDIF
 
 Definition
 ..........
-URI of the related resource (DCAT canonical pointer to what is being related to; distinct from schema:url which is the presentation URL inherited from labeledLink).
-
-Scope
-.....
 dcterms:relation - canonical URI of the source resource.
 </body>
                   </ownedComment>
@@ -6511,10 +6515,6 @@ CDIF
 
 Definition
 ..........
-Role of the related resource as a SKOS Concept (DCAT canonical role slot).
-
-Scope
-.....
 dcat:hadRole - role of the source resource, as a controlled term (SKOS Concept / DefinedTerm).
 </body>
                   </ownedComment>
@@ -6747,6 +6747,10 @@ CDIF
 
 Definition
 ..........
+Reference back to the instrument @id.
+
+Scope
+.....
 schema:about - the resource this metadata record (CatalogRecord) describes.
 </body>
                   </ownedComment>
@@ -6873,6 +6877,10 @@ CDIF
 
 Definition
 ..........
+Shared shape for a CDIF property that carries either a controlled-vocabulary value or a bare string label. Wraps cdifConceptOrTerm (SKOS-concept @id-ref, schema:DefinedTerm, or inline cdif:Concept) with a plain-string alternative used for legacy or single-word labels not yet bound to a vocabulary.
+
+Scope
+.....
 Union shorthand for 'a plain string OR the CdifConceptOrTerm 3-way union (skos:Concept @id-ref | schema:DefinedTerm | inline cdif:Concept)'. In JSON instances the value MAY be: (a) a plain string label, (b) an @id-only object referencing a SKOS concept, (c) a schema:DefinedTerm node, or (d) an inline cdif:Concept.
 </body>
                </ownedComment>

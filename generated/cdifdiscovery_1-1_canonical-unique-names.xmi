@@ -179,7 +179,7 @@ CDIF
 
 Definition
 ..........
-Profile module for discovery metadata. Currently a thin wrapper that composes cdifCore; reserved for discovery-specific extensions that are not part of the cdifCore foundation.
+Profile module that adds discovery properties to a CDIF record: measurement technique, variables measured, spatial and temporal coverage, quality measurements, and the catalog record's discovery conformance. It does not include cdifCore, so on its own it requires only schema:subjectOf declaring the discovery/2.0 conformance URI (review K5); the other mandatory properties come from cdifCore. A complete discovery record is validated against the CoreDiscovery composite (cdifCore + cdifDiscovery), published as doc-corediscovery.
 
 Scope
 .....
@@ -780,7 +780,7 @@ CDIF
 
 Definition
 ..........
-Name for the controlled vocabulary responsible for this keyword.
+The controlled vocabulary responsible for this keyword, as EITHER a plain URI string identifying the vocabulary, OR an object reference ({"@id": "&lt;uri&gt;"}) to a vocabulary defined elsewhere in the document. Both forms are already in use across CDIF profiles and downstream ADA building blocks; permitting only the string form made the object form - the natural JSON-LD spelling of a reference - invalid, while this class's own union-type policy above explicitly anticipates both.
 
 Scope
 .....
@@ -944,7 +944,7 @@ CDIF
 
 Definition
 ..........
-free text description of the temporal interval
+free text description of the temporal extent. Declared here rather than in one interval form so that any object form below may carry it; the plain ISO 8601 string form cannot.
 
 Scope
 .....
@@ -988,7 +988,7 @@ CDIF
 
 Definition
 ..........
-Alternate or abbreviated name(s) for this place.
+Alternate or abbreviated name(s) for this place, as plain strings. An alternate identifier goes in schema:sameAs.
 
 Scope
 .....
@@ -1120,7 +1120,7 @@ CDIF
 
 Definition
 ..........
-URI or code identifying the unit of measure
+URI or code identifying the unit of measure, as a string or a schema:DefinedTerm. An @id reference or a skos:Concept is not accepted here (decided 2026-12-14); put a unit IRI in the string.
 
 Scope
 .....
@@ -1165,7 +1165,7 @@ CDIF
 
 Definition
 ..........
-unit of measurement as text
+Unit of measurement as text. On a variable typed both schema:PropertyValue and cdi:InstanceVariable, schema:unitText / schema:unitCode are the unit properties, and cdif:simpleUnitOfMeasure may also appear; a RepresentedVariable, or an InstanceVariable that is not also a PropertyValue, uses simpleUnitOfMeasure instead (review F3).
 
 Scope
 .....
@@ -1625,7 +1625,7 @@ CDIF
 
 Definition
 ..........
-identifier for a named time ordinal era that is older bound of time interval, e.g. 'isc:LowerDevonian'
+reference to the named time ordinal era that is the older bound of the interval, e.g. {'@id': 'isc:LowerDevonian'}
 
 Scope
 .....
@@ -1661,7 +1661,7 @@ CDIF
 
 Definition
 ..........
-identifier for a named time ordinal era that is younger bound of time interval, e.g. 'isc:LowerDevonian'
+reference to the named time ordinal era that is the younger bound of the interval, e.g. {'@id': 'isc:LowerDevonian'}
 
 Scope
 .....
@@ -1938,7 +1938,7 @@ CDIF
 
 Definition
 ..........
-specify the quality measure that is reported, by name, with an ID ref, or as a Defined Term
+specify the quality measure that is reported. An array since 2026-12-14; each item is a name, an ID ref, a Defined Term or an inline skos:Concept (the shared cdifConceptOrTermOrString union)
 
 Scope
 .....
@@ -2678,7 +2678,7 @@ CDIF
 
 Definition
 ..........
-identifier for a temporal reference system; default is million years before prsent as a decimal number
+identifier for a temporal reference system, as a URI string or an object reference ({"@id": ...}), matching the SHACL rule and the guide (review IG-1.2-hasTRS); default is million years before present as a decimal number
 
 Scope
 .....

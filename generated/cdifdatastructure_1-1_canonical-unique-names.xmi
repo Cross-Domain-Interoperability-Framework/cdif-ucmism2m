@@ -2381,7 +2381,7 @@ CDIF
 
 Definition
 ..........
-Adds data-structure description to a CDIF metadata record. Defines the cdi:DataStructure family of types ($defs DataStructure / DimensionalDataStructure / LongDataStructure / WideDataStructure, plus the supporting Component / Key / RepresentedVariable types). A distribution attaches a structure via cdi:isStructuredBy on its schema:DataDownload item; the structure value is any of the four DataStructure variants. Metadata records must declare conformance to cdif/data_structure/1.0.
+Adds data-structure description to a CDIF metadata record. Defines the three data-structure layouts ($defs DimensionalDataStructure / LongDataStructure / WideDataStructure, plus the supporting Component / Key / RepresentedVariable types). A distribution attaches a structure via cdif:isStructuredBy on its schema:DataDownload item; the structure value is one of the three layouts. cdi:DataStructure is abstract and never appears in a record. Metadata records must declare conformance to cdif/data_structure/2.0.
 
 Scope
 .....
@@ -2497,10 +2497,6 @@ CDIF
 
 Definition
 ..........
-Reusable data-structure description for this distribution. One of the four DataStructure variants (DataStructure, Dimensional, Long, Wide) as an inline definition, or an @id reference to one declared elsewhere in the document or published at a resolvable URI. (A profile may further require the inline form via SHACL.)
-
-Scope
-.....
 cdi:isStructuredBy - general DataStructure variant.
 </body>
                   </ownedComment>
@@ -2533,10 +2529,6 @@ CDIF
 
 Definition
 ..........
-Reusable data-structure description for this distribution. One of the four DataStructure variants (DataStructure, Dimensional, Long, Wide) as an inline definition, or an @id reference to one declared elsewhere in the document or published at a resolvable URI. (A profile may further require the inline form via SHACL.)
-
-Scope
-.....
 cdi:isStructuredBy - dimensional (cube) variant.
 </body>
                   </ownedComment>
@@ -2569,10 +2561,6 @@ CDIF
 
 Definition
 ..........
-Reusable data-structure description for this distribution. One of the four DataStructure variants (DataStructure, Dimensional, Long, Wide) as an inline definition, or an @id reference to one declared elsewhere in the document or published at a resolvable URI. (A profile may further require the inline form via SHACL.)
-
-Scope
-.....
 cdi:isStructuredBy - long (narrow) variant.
 </body>
                   </ownedComment>
@@ -2605,10 +2593,6 @@ CDIF
 
 Definition
 ..........
-Reusable data-structure description for this distribution. One of the four DataStructure variants (DataStructure, Dimensional, Long, Wide) as an inline definition, or an @id reference to one declared elsewhere in the document or published at a resolvable URI. (A profile may further require the inline form via SHACL.)
-
-Scope
-.....
 cdi:isStructuredBy - wide (tabular) variant.
 </body>
                   </ownedComment>
@@ -2754,6 +2738,10 @@ CDIF
 
 Definition
 ..........
+What this term is about, or the part it plays in the record, as EITHER a plain string OR an object reference ({"@id": "&lt;uri&gt;"}). schema.org lists schema:DefinedTerm in the domain of schema:about. In CDIF records it marks where a keyword came from when that is not the dataset's own description: for example 'DCATtheme' for a keyword taken from dcat:theme, or 'portal level value' for one that describes the source portal and not the dataset.
+
+Scope
+.....
 schema:about - @id back-pointer to the described Dataset.
 </body>
                   </ownedComment>
@@ -3062,6 +3050,10 @@ CDIF
 
 Definition
 ..........
+Variables in the structure that uniquely identify a record: an inline cdif:PrimaryKey or an @id reference to one, so a dataset-level and a structure-level key can be one node (review IG-1.5-pkRef).
+
+Scope
+.....
 cdi:has_PrimaryKey - optional primary key on the general DataStructure.
 </body>
                   </ownedComment>
@@ -3094,6 +3086,10 @@ CDIF
 
 Definition
 ..........
+Variables whose values identify records in a different dataset.
+
+Scope
+.....
 cdi:has_ForeignKey - foreign keys on the general DataStructure variant.
 </body>
                   </ownedComment>
@@ -3311,6 +3307,10 @@ CDIF
 
 Definition
 ..........
+Variables in the structure that uniquely identify a record: an inline cdif:PrimaryKey or an @id reference to one, so a dataset-level and a structure-level key can be one node (review IG-1.5-pkRef).
+
+Scope
+.....
 cdi:has_PrimaryKey - optional primary key on a dimensional structure.
 </body>
                   </ownedComment>
@@ -3343,6 +3343,10 @@ CDIF
 
 Definition
 ..........
+Variables whose values identify records in a different dataset.
+
+Scope
+.....
 cdi:has_ForeignKey - foreign keys on a dimensional structure.
 </body>
                   </ownedComment>
@@ -3560,6 +3564,10 @@ CDIF
 
 Definition
 ..........
+Variables in the structure that uniquely identify a record: an inline cdif:PrimaryKey or an @id reference to one, so a dataset-level and a structure-level key can be one node (review IG-1.5-pkRef).
+
+Scope
+.....
 cdi:has_PrimaryKey - optional primary key on a long structure.
 </body>
                   </ownedComment>
@@ -3745,6 +3753,10 @@ CDIF
 
 Definition
 ..........
+Variables in the structure that uniquely identify a record: an inline cdif:PrimaryKey or an @id reference to one, so a dataset-level and a structure-level key can be one node (review IG-1.5-pkRef).
+
+Scope
+.....
 cdi:has_PrimaryKey - optional primary key on a wide structure.
 </body>
                   </ownedComment>
@@ -3777,6 +3789,10 @@ CDIF
 
 Definition
 ..........
+Variables whose values identify records in a different dataset.
+
+Scope
+.....
 cdi:has_ForeignKey - foreign keys on a wide structure.
 </body>
                   </ownedComment>
@@ -3896,7 +3912,7 @@ CDIF
 
 Definition
 ..........
-text label for the term that is useful to human user
+Human-understandable name of the group: one plain string. Was cdif:name (a string or an array) until 2026-12-14.
 
 Scope
 .....
@@ -4070,6 +4086,10 @@ CDIF
 
 Definition
 ..........
+Members common to every data structure component. Composed into each component below with allOf; not a component type in its own right, and not a branch of this schema's root anyOf.
+
+Scope
+.....
 Abstract supertype of the component types defined by a RepresentedVariable (Identifier / Measure / Attribute / Dimension / VariableValue). Target of the generic cdi:has_DataStructureComponent and DataStructureComponent_isDefinedBy_RepresentedVariable; concrete subtypes generalize it.
 </body>
                </ownedComment>
@@ -4416,6 +4436,10 @@ CDIF
 
 Definition
 ..........
+The data structure components whose observations this attribute qualifies. Any component except another AttributeComponent, inline or by @id reference. Within a structure this governs; an InstanceVariable's own cdif:qualifies is for Data Description records with no structure, and should agree with it (review G5).
+
+Scope
+.....
 cdi:qualifies - the MeasureComponent whose values this AttributeComponent qualifies.
 </body>
                   </ownedComment>
@@ -4830,7 +4854,7 @@ CDIF
 
 Definition
 ..........
-set of Variables that uniquely identify a data instance, expressed as an ordered list of cdi:ComponentPosition wrappers (unified with cdifKey's cdi:ComponentPosition model).
+Profile of ddi-cdi Key/PrimaryKey: a CDIF Key is the role of an ordered set of cdi:InstanceVariables (referenced via cdifInstanceVariable) that uniquely identify a data instance. Each variable's position in the key is recorded with an explicit cdi:ComponentPosition wrapper carrying cdif:indexes (the variable) and cdif:value (the integer position), matching the canonical DDI-CDI PrimaryKey structure in ddicdiDataStructure.
 
 Scope
 .....
@@ -4901,7 +4925,7 @@ CDIF
 
 Definition
 ..........
-Ordered list of cdi:ComponentPosition wrappers, one per key component. Each wrapper indexes one representedVariable (cdi:indexes) at its cdi:value position in the key.
+Ordered list of 'cdi:ComponentPosition' wrappers. Each wrapper carries 'cdif:indexes' (an @id-reference to a 'cdi:InstanceVariable' declared elsewhere in the dataset) and 'cdif:value' (the 1-based integer position in the key).
 
 Scope
 .....
@@ -4949,7 +4973,7 @@ CDIF
 
 Definition
 ..........
-Role of a set of data structure components for content referencing purposes
+A set of variables whose values reference a primary key elsewhere. cdif:, not cdi:, throughout: this is a CDIF simplification, not the DDI-CDI shape. DDI-CDI composes a foreign key from cdi:ForeignKeyComponent nodes, each with cdi:correspondsTo and cdi:references; this form composes the variables directly, each carrying cdif:position. The prefix is what makes that divergence visible, and it matches the sibling cdif:PrimaryKey. Until 2026-09-05 the definition required 'cdif:isComposedOf' while declaring 'cdi:isComposedOf', so it could only be satisfied by an undeclared and therefore unconstrained property.
 
 Scope
 .....
@@ -5020,7 +5044,7 @@ CDIF
 
 Definition
 ..........
-Ordered list of cdi:ComponentPosition wrappers, one per key component. Each wrapper indexes one representedVariable (cdi:indexes) at its cdi:value position in the key.
+Ordered list of 'cdi:ComponentPosition' wrappers. Each wrapper carries 'cdif:indexes' (an @id-reference to a 'cdi:InstanceVariable' declared elsewhere in the dataset) and 'cdif:value' (the 1-based integer position in the key).
 
 Scope
 .....
@@ -5056,7 +5080,7 @@ CDIF
 
 Definition
 ..........
-CDIF codelist (skos:ConceptScheme) whose concepts define the allowed values of this enumeration domain.
+references a primary key in a different dataset
 
 Scope
 .....
@@ -6399,6 +6423,22 @@ CDIF
 
 Definition
 ..........
+schema.org Defined Term schema.
+
+**Union-type policy:** In CDIF profile UML models an attribute typed as
+schema:DefinedTerm is represented by a single attribute of that class type.
+The JSON Schema implementation permits the property value to be EITHER a
+plain string (interpreted as schema:name or schema:termCode in the default
+vocabulary) OR a full schema:DefinedTerm object (with explicit @type, name,
+identifier, termCode, inDefinedTermSet). Consumers should accept either form.
+
+Note that this differs from the cdif Concept policy: a Concept (skos:Concept)
+in CDIF profiles MUST be a controlled-vocabulary entry (object form or
+@id-reference) — plain strings are not permitted for Concept-typed values
+because vocabulary identity cannot be recovered from an unscoped label.
+
+Scope
+.....
 schema:DefinedTerm - a term from a controlled vocabulary (DefinedTermSet). Used as a typed concept reference (e.g., cdi:hasIntendedDataType / cdif:recommendedDataType point at an xsd-datatype DefinedTerm), and as one branch of CdifConceptOrTerm.
 </body>
                </ownedComment>
@@ -6563,7 +6603,7 @@ CDIF
 
 Definition
 ..........
-Name for the controlled vocabulary responsible for this keyword.
+The controlled vocabulary responsible for this keyword, as EITHER a plain URI string identifying the vocabulary, OR an object reference ({"@id": "&lt;uri&gt;"}) to a vocabulary defined elsewhere in the document. Both forms are already in use across CDIF profiles and downstream ADA building blocks; permitting only the string form made the object form - the natural JSON-LD spelling of a reference - invalid, while this class's own union-type policy above explicitly anticipates both.
 
 Scope
 .....

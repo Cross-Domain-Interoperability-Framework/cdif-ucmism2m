@@ -533,7 +533,7 @@ CDIF
 
 Definition
 ..........
-ISO8601 formatted date (and optional time if relevant) when Dataset was last updated
+ISO 8601 date (and optional time if relevant) when the Dataset was last updated; YYYY, YYYY-MM, YYYY-MM-DD, or a date-time such as 2024-05-17T13:45:00Z.
 
 Scope
 .....
@@ -577,7 +577,7 @@ CDIF
 
 Definition
 ..........
-ISO8601 formatted date (and optional time if relevant) when Dataset was made public.
+ISO 8601 date (and optional time if relevant) when the Dataset was made public; YYYY, YYYY-MM, YYYY-MM-DD, or a date-time such as 2024-05-17T13:45:00Z.
 
 Scope
 .....
@@ -843,7 +843,7 @@ CDIF
 
 Definition
 ..........
-links to related resources; linkRelationship specifies how the resource is related.
+Links to related resources. schema:linkRelationship says how the target relates to this resource. Defined by schemaorgProperties/linkRole since 2026-09-23; it was inline here, which is why schemaorgProperties/instrument could not reuse it and defined the same property as a labeled link instead.
 
 Scope
 .....
@@ -977,7 +977,7 @@ CDIF
 
 Definition
 ..........
-author or orginator of intellectual content of dataset. Uset the JSON-LD @list construct to preserve author order. Use contributor with the Role property to specify other roles related to creation or stewardship of the resource.
+Author or originator of the intellectual content of the dataset: one or more agents, each a Person, an Organization or an @id reference. Either a JSON-LD @list object holding the agents (use it when author order matters, since a plain JSON array is unordered in RDF) or a plain array of agents. A single agent is still written as an array of one. Use contributor with the Role property to specify other roles related to creation or stewardship of the resource.
 
 Scope
 .....
@@ -1239,7 +1239,7 @@ CDIF
 
 Definition
 ..........
-see https://github.com/Cross-Domain-Interoperability-Framework/Discovery/issues/13 for discussion on how to make assertion about the sample registration and metadata distinct from statements about the physical object
+A catalog record, the metadata about a CDIF description. It is typed schema:Dataset and marked as a catalog record by the IRI reference {"@id": "dcat:CatalogRecord"} in schema:additionalType. dcat:CatalogRecord is never an @type, on this node or any other (review G1). See https://github.com/Cross-Domain-Interoperability-Framework/Discovery/issues/13 for discussion on how to make assertion about the sample registration and metadata distinct from statements about the physical object
 
 Scope
 .....
@@ -2059,7 +2059,7 @@ CDIF
 
 Definition
 ..........
-specify the kind of service. Ideally this should be a resolvable identifier. Currently there is no widely adopted registry for serviceType identifiers, in large part because services might be defined at different levels of granularity, and classifications might focus on function, data formats, thematic content, security, or other aspects of the service definition. For interoperability, there must be an external arrangement between data providers and consumers on the strings that will be used to specify service types.
+specify the kind of service. An array since 2026-12-14; each item is a string, an @id reference, a schema:DefinedTerm or an inline skos:Concept. Ideally this should be a resolvable identifier. Currently there is no widely adopted registry for serviceType identifiers, in large part because services might be defined at different levels of granularity, and classifications might focus on function, data formats, thematic content, security, or other aspects of the service definition. For interoperability, there must be an external arrangement between data providers and consumers on the strings that will be used to specify service types.
 
 Scope
 .....
@@ -3286,7 +3286,7 @@ CDIF
 
 Definition
 ..........
-A short summary describing a dataset. This text will be indexed by search applications, so the more information here, the better.
+additional information about the agent or their relation to the described resource
 
 Scope
 .....
@@ -3330,7 +3330,7 @@ CDIF
 
 Definition
 ..........
-other labels by which the person might be known
+other labels by which the person might be known, as an array of strings. A single plain string was also accepted until 2026-12-14.
 
 Scope
 .....
@@ -3418,7 +3418,7 @@ CDIF
 
 Definition
 ..........
-restrict to email only. Schema.org allows telephone and postal contacts as well
+An email address or a contact web page (a form, an issue tracker), or both; at least one is required. Schema.org also allows telephone and postal contacts. A URL-only contact is ordinary in DCAT (a vcard:Kind with only vcard:hasURL), so requiring email made such records invalid.
 
 Scope
 .....
@@ -3746,7 +3746,7 @@ CDIF
 
 Definition
 ..........
-other labels by which the organization might be known
+other labels by which the organization might be known, as an array of strings. A single plain string was also accepted until 2026-12-14.
 
 Scope
 .....
@@ -3790,7 +3790,7 @@ CDIF
 
 Definition
 ..........
-A short summary describing a dataset. This text will be indexed by search applications, so the more information here, the better.
+additional information about the agent or their relation to the described resource
 
 Scope
 .....
@@ -4247,7 +4247,7 @@ CDIF
 
 Definition
 ..........
-Name for the controlled vocabulary responsible for this keyword.
+The controlled vocabulary responsible for this keyword, as EITHER a plain URI string identifying the vocabulary, OR an object reference ({"@id": "&lt;uri&gt;"}) to a vocabulary defined elsewhere in the document. Both forms are already in use across CDIF profiles and downstream ADA building blocks; permitting only the string form made the object form - the natural JSON-LD spelling of a reference - invalid, while this class's own union-type policy above explicitly anticipates both.
 
 Scope
 .....
@@ -4294,10 +4294,10 @@ Definition
 Properties for a schema.org identifier (schema:PropertyValue pattern).
 **Union-type policy:** In CDIF profile UML models an attribute typed as
 schema:Identifier / schema:PropertyValue is represented by a single attribute
-of that class type. The JSON Schema implementation permits the property value
-to be EITHER a plain string (interpreted as the bare identifier value) OR a
-full schema:PropertyValue object (with explicit @type, propertyID, value).
-Consumers should accept either form.
+of that class type. This block is the schema:PropertyValue object: @type and
+schema:value or schema:url are required. A plain string is accepted only where
+the using schema adds its own string branch, as cdifCore does for the
+Dataset's schema:identifier (review IG-1.5-schemaIdentifier).
 
 Scope
 .....
@@ -4591,7 +4591,7 @@ CDIF
 
 Definition
 ..........
-the identifier string. E.g. 10.5066/F7VX0DMQ
+Width in pixels.
 
 Scope
 .....
@@ -4636,6 +4636,10 @@ CDIF
 
 Definition
 ..........
+Unit of measure, e.g. 'pixel'.
+
+Scope
+.....
 schema:unitText - unit of measure for the value (textual).
 </body>
                   </ownedComment>
@@ -4700,7 +4704,8 @@ CDIF
 
 Definition
 ..........
-Building block to implement relations to other resources using a URL and some semantics.
+Schema for a labeled link, a profile of schema.org/CreativeWork: a resolvable URL with an optional name and description. Optionally carries the DCAT relation surface (dcat:hadRole, dcterms:relation) for a link that expresses a typed relationship rather than a plain reference.
+Those two properties were a separate block, cdifDataType/cdifReference, which was an allOf of this schema plus exactly those two optional properties and nothing else -- its dcat:Relationship co-type mandate had already been removed because it made every labeled link unsatisfiable and broke every schema:license example that followed schema.org's own advice. Since both are optional, folding them in here changes no document's validity while removing a block and five levels of $defs/Reference indirection. cdifReference was retired 2026-09-23.
 
 Scope
 .....
@@ -4863,7 +4868,10 @@ CDIF
 
 Definition
 ..........
-URI of the related resource (DCAT canonical pointer to what is being related to; distinct from schema:url which is the presentation URL inherited from labeledLink).
+The related resource -- the DCAT canonical pointer to what is being related to, which is distinct from schema:url, the presentation URL of the link itself.
+An @id reference is the RECOMMENDED form and a string is permitted, which is DCMI's own position: "Recommended practice is to identify the related resource by means of a URI. If this is not possible or feasible, a string conforming to a formal identification system may be provided." DCMI declares no rdfs:range for this property, and of the 13 DCMI properties carrying an "intended to be used with non-literal values" restriction, this is deliberately not one. dcat.ttl does not re-declare or constrain it at all -- the only triple mentioning it in the whole DCAT vocabulary is `dcat:distribution rdfs:subPropertyOf dcterms:relation`.
+So objectReference-only would be stricter than both DCAT and DCMI and would reject a form the specification sanctions. The anyOf matches how schema:additionalType is handled here: both forms valid, the object form used in examples and required only where a `contains` pins a specific value.
+It was string-only until 2026-10-01, which rejected the @id form outright. Reported from outside by a PSDI validator taking a things-not-strings approach (profile-core#16): their DCAT catalogue mirrors the DCAT-3 spec examples and wrote {"@id": ...}, which failed both layers -- while CDIF's own documented URI serialization policy (agents.md) says URI values SHOULD be {"@id": ...}. The register required the one form its own policy argues against.
 
 Scope
 .....
@@ -4906,7 +4914,9 @@ CDIF
 
 Definition
 ..........
-Role of the related resource as a SKOS Concept (DCAT canonical role slot).
+Role of the related resource. Present only on a link that expresses a relationship; a plain labeled link such as a license omits it.
+DCAT's declared range is dcat:Role (dcat.ttl: rdfs:range dcat:Role, and dcat:Role rdfs:subClassOf skos:Concept), so the DCAT-native form is a node typed dcat:Role. That form was NOT accepted here before 2026-10-01: this property was cdifConceptOrTermOrString alone, which matches a bare string, a sealed @id reference, a schema:DefinedTerm or a skos:Concept -- none of which a dcat:Role-typed node satisfies, because JSON Schema does no subclass reasoning.
+dcat:Role is added as a branch rather than replacing the others, so the DCAT-native form becomes valid without invalidating anything already written. Note this leaves CDIF LOOSER than DCAT, deliberately: DCAT's range is dcat:Role alone, and CDIF also accepts a plain skos:Concept, a DefinedTerm, an @id reference and a string. That is the same both-forms stance taken on dcterms:relation, and it is a choice rather than an oversight -- do not read the extra branches as something not yet tightened.
 
 Scope
 .....
@@ -5183,7 +5193,7 @@ CDIF
 
 Definition
 ..........
-Entities the activity used. Per PROV-O each value denotes a prov:Entity. An item may be (1) a string URI or free-text reference, (2) an {@id} reference, (3) an inline entity object carrying an @type that includes prov:Entity plus a schema.org type for the kind of thing used, e.g. ["prov:Entity","schema:Thing"] (instrument), ["prov:Entity","schema:CreativeWork"] (method/protocol), or ["prov:Entity","schema:SoftwareApplication"] (software), or (4) a role-keyed wrapper naming what was used through one of the recognized "used" relations (schema:instrument, bios:computationalTool, prov:reagent). Base leaves the wrapped value loose; profiles/extensions (e.g. cdifProvActivity, adaProduct) pin its shape (Instrument, ComputationalTool, Reagent, ...).
+Entities the activity used. Optional. Each item is a string (an IRI or a free-text name) or an object that identifies the entity by @id. The @id reference is deliberately NOT sealed: an extending profile may describe the entity in place as long as it keeps the @id, and a profile that wants only bare references can seal it itself. Role-keyed wrappers (an object whose key names a role, with no @id) are not accepted; in the schema.org implementation what an activity used is recorded with schema:instrument and schema:object instead.
 
 Scope
 .....
@@ -5382,7 +5392,10 @@ CDIF
 
 Definition
 ..........
-URI of the related resource (DCAT canonical pointer to what is being related to; distinct from schema:url which is the presentation URL inherited from labeledLink).
+The related resource -- the DCAT canonical pointer to what is being related to, which is distinct from schema:url, the presentation URL of the link itself.
+An @id reference is the RECOMMENDED form and a string is permitted, which is DCMI's own position: "Recommended practice is to identify the related resource by means of a URI. If this is not possible or feasible, a string conforming to a formal identification system may be provided." DCMI declares no rdfs:range for this property, and of the 13 DCMI properties carrying an "intended to be used with non-literal values" restriction, this is deliberately not one. dcat.ttl does not re-declare or constrain it at all -- the only triple mentioning it in the whole DCAT vocabulary is `dcat:distribution rdfs:subPropertyOf dcterms:relation`.
+So objectReference-only would be stricter than both DCAT and DCMI and would reject a form the specification sanctions. The anyOf matches how schema:additionalType is handled here: both forms valid, the object form used in examples and required only where a `contains` pins a specific value.
+It was string-only until 2026-10-01, which rejected the @id form outright. Reported from outside by a PSDI validator taking a things-not-strings approach (profile-core#16): their DCAT catalogue mirrors the DCAT-3 spec examples and wrote {"@id": ...}, which failed both layers -- while CDIF's own documented URI serialization policy (agents.md) says URI values SHOULD be {"@id": ...}. The register required the one form its own policy argues against.
 
 Scope
 .....
@@ -5425,7 +5438,9 @@ CDIF
 
 Definition
 ..........
-Role of the related resource as a SKOS Concept (DCAT canonical role slot).
+Role of the related resource. Present only on a link that expresses a relationship; a plain labeled link such as a license omits it.
+DCAT's declared range is dcat:Role (dcat.ttl: rdfs:range dcat:Role, and dcat:Role rdfs:subClassOf skos:Concept), so the DCAT-native form is a node typed dcat:Role. That form was NOT accepted here before 2026-10-01: this property was cdifConceptOrTermOrString alone, which matches a bare string, a sealed @id reference, a schema:DefinedTerm or a skos:Concept -- none of which a dcat:Role-typed node satisfies, because JSON Schema does no subclass reasoning.
+dcat:Role is added as a branch rather than replacing the others, so the DCAT-native form becomes valid without invalidating anything already written. Note this leaves CDIF LOOSER than DCAT, deliberately: DCAT's range is dcat:Role alone, and CDIF also accepts a plain skos:Concept, a DefinedTerm, an @id reference and a string. That is the same both-forms stance taken on dcterms:relation, and it is a choice rather than an oversight -- do not read the extra branches as something not yet tightened.
 
 Scope
 .....
@@ -5581,7 +5596,7 @@ CDIF
 
 Definition
 ..........
-date of most recent update to the metadata content
+ISO 8601 date of the most recent update to the metadata content; YYYY, YYYY-MM, YYYY-MM-DD, or a date-time such as 2024-05-17T13:45:00Z.
 
 Scope
 .....
@@ -5669,6 +5684,10 @@ CDIF
 
 Definition
 ..........
+this must be the @id value of the node containing the resource description metadata
+
+Scope
+.....
 schema:about - the resource this metadata record (CatalogRecord) describes.
 </body>
                   </ownedComment>

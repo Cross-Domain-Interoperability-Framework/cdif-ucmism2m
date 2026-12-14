@@ -175,7 +175,7 @@ CDIF
 
 Definition
 ..........
-A controlled-vocabulary codelist implemented as a skos:ConceptScheme constrained for CDIF use. The scheme must have a resolvable @id and identify its top concepts via skos:hasTopConcept; each concept (CdifCodelistConcept) must have a resolvable @id, skos:inScheme, skos:prefLabel, and skos:notation. Hierarchical concepts must declare both skos:narrower (for JSON tree traversal) and skos:broader (for upward navigation) where hierarchy exists. CDIF metadata properties (schema:identifier, schema:dateModified, schema:license or schema:conditionsOfAccess) take precedence over the equivalent dcterms properties from the base skos:ConceptScheme.
+A controlled-vocabulary codelist implemented as a skos:ConceptScheme constrained for CDIF use. The scheme must have a resolvable @id and identify its top concepts via skos:hasTopConcept; scheme and concepts are typed skos:ConceptScheme and skos:Concept. Each concept (CdifCodelistConcept) must have a resolvable @id, skos:inScheme, skos:prefLabel, and skos:notation. Hierarchical concepts must declare both skos:narrower (for JSON tree traversal) and skos:broader (for upward navigation) where hierarchy exists. CDIF metadata properties (schema:identifier, schema:dateModified, schema:license or schema:conditionsOfAccess) take precedence over the equivalent dcterms properties from the base skos:ConceptScheme.
 
 Scope
 .....
@@ -372,7 +372,7 @@ CDIF
 
 Definition
 ..........
-ISO 8601 date when the codelist was last modified.
+ISO 8601 date when the codelist was last modified; YYYY, YYYY-MM, YYYY-MM-DD, or a date-time such as 2024-05-17T13:45:00Z.
 
 Scope
 .....
@@ -416,7 +416,7 @@ CDIF
 
 Definition
 ..........
-Web location of a page describing the codelist.
+Web location of a page describing the codelist. Where there is none, use the OGC nil URI http://www.opengis.net/def/nil/OGC/0/missing, the default.
 
 Scope
 .....
@@ -460,7 +460,7 @@ CDIF
 
 Definition
 ..........
-License for the codelist.
+License for the codelist. An array; each item a string, an @id reference or a labeled link (as on a Dataset).
 
 Scope
 .....
@@ -504,7 +504,7 @@ CDIF
 
 Definition
 ..........
-Text statement of access conditions for the codelist.
+Access conditions for the codelist. An array; each item a text statement, an @id reference or a labeled link (as on a Dataset).
 
 Scope
 .....
@@ -621,7 +621,7 @@ CDIF
 
 Definition
 ..........
-Top-level concepts that have no skos:broader in this scheme. Required for hierarchical codelists.
+Top-level concepts that have no skos:broader in this scheme. Required for hierarchical codelists. One concept or an array.
 
 Scope
 .....
@@ -716,17 +716,7 @@ CDIF
 
 Definition
 ..........
-Preferred lexical label for this concept. A single string,
-a single language-tagged value, or an array of language-tagged values.
-Each language should appear at most once.
-
-**Uniqueness rule.** Each language should appear at most once in the
-set of prefLabel values. Two prefLabel values with duplicate `@language`
-tags are non-conformant. Consumers may reject or arbitrarily pick one.
-
-**Relationship to skos:altLabel.** Alternate labels (acronyms,
-spelling variants, obsolete names) go on `skos:altLabel`, NOT on
-`prefLabel`. A concept has exactly one preferred label per language.
+Preferred lexical label for this concept. A single string, a single language-tagged value, or an array of language-tagged values. Each language should appear at most once.
 
 Scope
 .....
@@ -765,7 +755,7 @@ CDIF
 
 Definition
 ..........
-Classification code for this concept within a scheme.
+Classification code for this concept within a scheme (a single notation string, consistent with CdifCodelistConcept).
 
 Scope
 .....
@@ -804,7 +794,7 @@ CDIF
 
 Definition
 ..........
-Formal definition of this concept. Optional for CDIF codelist concepts. A plain string.
+Formal explanation of the meaning of this concept.
 
 Scope
 .....
@@ -972,6 +962,16 @@ CDIF
 
 Definition
 ..........
+Properties for a schema.org identifier (schema:PropertyValue pattern).
+**Union-type policy:** In CDIF profile UML models an attribute typed as
+schema:Identifier / schema:PropertyValue is represented by a single attribute
+of that class type. This block is the schema:PropertyValue object: @type and
+schema:value or schema:url are required. A plain string is accepted only where
+the using schema adds its own string branch, as cdifCore does for the
+Dataset's schema:identifier (review IG-1.5-schemaIdentifier).
+
+Scope
+.....
 schema:PropertyValue form of schema:identifier. Used when the codelist needs a structured identifier (propertyID + value + url) instead of a plain URI string.
 </body>
                </ownedComment>
@@ -1047,6 +1047,10 @@ CDIF
 
 Definition
 ..........
+the identifier string. E.g. 10.5066/F7VX0DMQ
+
+Scope
+.....
 schema:value - the identifier value within that scheme.
 </body>
                   </ownedComment>
@@ -1087,7 +1091,7 @@ CDIF
 
 Definition
 ..........
-Web location of a page describing the codelist.
+web-resolveable string for the identifier; host name part is location of a resolver that will return some representation for the given identifier value. E.g. https://doi.org/10.5066/F7VX0DMQ
 
 Scope
 .....
@@ -1235,6 +1239,10 @@ CDIF
 
 Definition
 ..........
+What this term is about, or the part it plays in the record, as EITHER a plain string OR an object reference ({"@id": "&lt;uri&gt;"}). schema.org lists schema:DefinedTerm in the domain of schema:about. In CDIF records it marks where a keyword came from when that is not the dataset's own description: for example 'DCATtheme' for a keyword taken from dcat:theme, or 'portal level value' for one that describes the source portal and not the dataset.
+
+Scope
+.....
 schema:about - @id back-pointer to the ConceptScheme this CatalogRecord describes (closes the schema:subjectOf round-trip).
 </body>
                   </ownedComment>
@@ -1318,6 +1326,10 @@ CDIF
 
 Definition
 ..........
+text label for the term that is useful to human user
+
+Scope
+.....
 schema:name - human-readable label for the URI.
 </body>
                   </ownedComment>
@@ -1358,6 +1370,10 @@ CDIF
 
 Definition
 ..........
+additional information about the agent or their relation to the described resource
+
+Scope
+.....
 schema:description - short summary of the referenced resource.
 </body>
                   </ownedComment>
@@ -1398,7 +1414,7 @@ CDIF
 
 Definition
 ..........
-Web location of a page describing the codelist.
+Web location of a page describing the codelist. Where there is none, use the OGC nil URI http://www.opengis.net/def/nil/OGC/0/missing, the default.
 
 Scope
 .....

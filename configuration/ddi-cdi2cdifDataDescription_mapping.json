@@ -52,7 +52,7 @@
     {
       "name": "Statistics",
       "parent": "CDIFDataDescription",
-      "definition": "cdif:statistics extension: Statistics bundles, CategoryStatistics (per-category breakdown), StatisticsCollection (named collection), Category (a category value)."
+      "definition": "cdif:statistics extension: Statistics bundles, CategoryStatistics (a Statistics for one category), StatisticsCollection (the collection that holds both)."
     },
     {
       "name": "Anchors",
@@ -1312,31 +1312,23 @@
         "sourceUri": "cdi:Statistics"
       },
       {
-        "_comment": "CategoryStatistics - per-category statistics breakdown. Carries Statistics items and a Category they describe.",
+        "_comment": "CategoryStatistics - a Statistics for one category. Inherits every Statistics property and adds cdif:for.",
         "mappingType": "new",
         "targetPackage": "Statistics",
         "targetClass": "CategoryStatistics",
-        "definition": "Statistics broken down by Category. cdif:isComposedOf is a list of per-category Statistics; cdif:for points at the Category each is for.",
-        "attribute": [
-          {
-            "name": "identifier",
-            "dataType": "XsdAnyUri",
-            "definition": "@id.",
-            "multiplicity": {
-              "lower": "0",
-              "upper": "1"
-            },
-            "sourceUri": "schema:identifier"
-          }
+        "generalization": [
+          "Statistics"
         ],
+        "definition": "Statistics for one category of an instance variable. A specialization of Statistics: it carries every Statistics property and adds cdif:for, the category the values are for. A member of a StatisticsCollection, beside the Statistics bundles.",
+        "attribute": [],
         "sourceUri": "cdi:CategoryStatistics"
       },
       {
-        "_comment": "StatisticsCollection - named collection of Statistics / CategoryStatistics, optionally indexed by one or more InstanceVariables.",
+        "_comment": "StatisticsCollection - collection of Statistics and CategoryStatistics, optionally indexed by one or more InstanceVariables.",
         "mappingType": "new",
         "targetPackage": "Statistics",
         "targetClass": "StatisticsCollection",
-        "definition": "Named collection of Statistics / CategoryStatistics. cdif:isComposedOf lists the contents; cdif:indexedBy lists the InstanceVariables the collection is indexed by.",
+        "definition": "Collection of Statistics and CategoryStatistics nodes for an instance variable. cdif:hasStatistics lists the members; cdif:indexedBy lists the InstanceVariables the collection is indexed by.",
         "attribute": [
           {
             "name": "identifier",
@@ -1350,36 +1342,6 @@
           }
         ],
         "sourceUri": "cdi:StatisticsCollection"
-      },
-      {
-        "_comment": "Category - a category value used in per-category statistics breakdowns (cdif:for on CategoryStatistics).",
-        "mappingType": "new",
-        "targetPackage": "Statistics",
-        "targetClass": "Category",
-        "definition": "A category value (cdi:Category) used to label per-category statistics breakdowns. Identified by @id and an optional value/label.",
-        "attribute": [
-          {
-            "name": "identifier",
-            "dataType": "XsdAnyUri",
-            "definition": "@id.",
-            "multiplicity": {
-              "lower": "0",
-              "upper": "1"
-            },
-            "sourceUri": "schema:identifier"
-          },
-          {
-            "name": "name",
-            "dataType": "String",
-            "definition": "schema:name - category label.",
-            "multiplicity": {
-              "lower": "0",
-              "upper": "1"
-            },
-            "sourceUri": "schema:name"
-          }
-        ],
-        "sourceUri": "cdi:Category"
       }
     ],
     "association": [
@@ -1623,14 +1585,14 @@
         "sourceUri": "cdi:qualifies"
       },
       {
-        "_comment": "InstanceVariable -> StatisticsCollection via cdif:isDescribedBy_StatisticsCollection.",
+        "_comment": "InstanceVariable -> StatisticsCollection via cdif:isDescribedByStatisticsCollection.",
         "targetAssociationName": "InstanceVariable_isDescribedBy_StatisticsCollection",
         "subjectClass": "InstanceVariable",
         "objectClass": "StatisticsCollection",
-        "definition": "cdif:isDescribedBy_StatisticsCollection - the statistics collection describing this variable.",
+        "definition": "cdif:isDescribedByStatisticsCollection - the statistics collection describing this variable.",
         "objectClassMultiplicity": {
           "lower": "0",
-          "upper": "*"
+          "upper": "1"
         },
         "sourceUri": "cdi:isDescribedBy"
       },
@@ -1768,50 +1730,11 @@
         "sourceUri": "cdif:hasWeight"
       },
       {
-        "_comment": "Statistics -> CategoryStatistics via cdif:has_CategoryStatistics.",
-        "targetAssociationName": "Statistics_has_CategoryStatistics",
-        "subjectClass": "Statistics",
-        "objectClass": "CategoryStatistics",
-        "definition": "cdif:has_CategoryStatistics - per-category statistics within this bundle.",
-        "objectClassMultiplicity": {
-          "lower": "0",
-          "upper": "*"
-        },
-        "objectClassAggregationKind": "composite",
-        "sourceUri": "cdif:has_CategoryStatistics"
-      },
-      {
-        "_comment": "Statistics -> Statistics via cdif:has_Statistics (nested statistics).",
-        "targetAssociationName": "Statistics_has_Statistics",
-        "subjectClass": "Statistics",
-        "objectClass": "Statistics",
-        "definition": "cdif:has_Statistics - nested statistic bundles.",
-        "objectClassMultiplicity": {
-          "lower": "0",
-          "upper": "*"
-        },
-        "objectClassAggregationKind": "composite",
-        "sourceUri": "cdi:has_Statistics"
-      },
-      {
-        "_comment": "CategoryStatistics -> Statistics via cdif:isComposedOf.",
-        "targetAssociationName": "CategoryStatistics_isComposedOf_Statistics",
+        "_comment": "CategoryStatistics -> CdifConceptOrTermOrString via cdif:for.",
+        "targetAssociationName": "CategoryStatistics_for_CdifConceptOrTermOrString",
         "subjectClass": "CategoryStatistics",
-        "objectClass": "Statistics",
-        "definition": "cdif:isComposedOf - the per-category Statistics bundles.",
-        "objectClassMultiplicity": {
-          "lower": "1",
-          "upper": "*"
-        },
-        "objectClassAggregationKind": "composite",
-        "sourceUri": "cdi:isComposedOf"
-      },
-      {
-        "_comment": "CategoryStatistics -> Category via cdif:for.",
-        "targetAssociationName": "CategoryStatistics_for_Category",
-        "subjectClass": "CategoryStatistics",
-        "objectClass": "Category",
-        "definition": "cdif:for - the Category that this set of statistics is for.",
+        "objectClass": "CdifConceptOrTermOrString",
+        "definition": "cdif:for - the category these statistics are for: a string, a schema:DefinedTerm, a skos:Concept, or an @id reference to one.",
         "objectClassMultiplicity": {
           "lower": "1",
           "upper": "1"
@@ -1819,17 +1742,17 @@
         "sourceUri": "cdif:for"
       },
       {
-        "_comment": "StatisticsCollection -> Statistics via cdif:isComposedOf.",
+        "_comment": "StatisticsCollection -> Statistics via cdif:hasStatistics. CategoryStatistics is a Statistics, so the members are Statistics and CategoryStatistics nodes.",
         "targetAssociationName": "StatisticsCollection_has_Statistics",
         "subjectClass": "StatisticsCollection",
         "objectClass": "Statistics",
-        "definition": "cdi:has_Statistics - the Statistics bundles in the collection.",
+        "definition": "cdif:hasStatistics - the Statistics and CategoryStatistics nodes in the collection.",
         "objectClassMultiplicity": {
           "lower": "1",
           "upper": "*"
         },
         "objectClassAggregationKind": "composite",
-        "sourceUri": "cdi:has_Statistics"
+        "sourceUri": "cdif:hasStatistics"
       },
       {
         "_comment": "StatisticsCollection -> InstanceVariable via cdif:indexedBy.",

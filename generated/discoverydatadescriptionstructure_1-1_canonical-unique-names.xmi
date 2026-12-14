@@ -249,7 +249,7 @@ CDIF
 
 Definition
 ..........
-CDIF Data Structure profile. Extends the Data Description profile with full DDI-CDI structural complexity: composing cdifDataStructure (DataStructure + Dimensional/Long/Wide variants), cdifDataStructureComponent (component subclasses), cdifRepresentedVariable, and cdifValueDomain. Distributions are expected to carry cdi:isStructuredBy pointing at a Data Structure node.
+CDIF Data Structure profile. Extends the Data Description profile with full DDI-CDI structural complexity: composing cdifDataStructure (DataStructure + Dimensional/Long/Wide variants), cdifDataStructureComponent (component subclasses), cdifRepresentedVariable, and cdifValueDomain. Distributions are expected to carry cdif:isStructuredBy pointing at a Data Structure node.
 
 Scope
 .....
@@ -670,7 +670,7 @@ CDIF
 
 Definition
 ..........
-ISO8601 formatted date (and optional time if relevant) when Dataset was last updated
+ISO 8601 date (and optional time if relevant) when the Dataset was last updated; YYYY, YYYY-MM, YYYY-MM-DD, or a date-time such as 2024-05-17T13:45:00Z.
 
 Scope
 .....
@@ -714,7 +714,7 @@ CDIF
 
 Definition
 ..........
-ISO8601 formatted date (and optional time if relevant) when Dataset was made public.
+ISO 8601 date (and optional time if relevant) when the Dataset was made public; YYYY, YYYY-MM, YYYY-MM-DD, or a date-time such as 2024-05-17T13:45:00Z.
 
 Scope
 .....
@@ -980,7 +980,7 @@ CDIF
 
 Definition
 ..........
-links to related resources; linkRelationship specifies how the resource is related.
+Links to related resources. schema:linkRelationship says how the target relates to this resource. Defined by schemaorgProperties/linkRole since 2026-09-23; it was inline here, which is why schemaorgProperties/instrument could not reuse it and defined the same property as a labeled link instead.
 
 Scope
 .....
@@ -1114,7 +1114,7 @@ CDIF
 
 Definition
 ..........
-author or orginator of intellectual content of dataset. Uset the JSON-LD @list construct to preserve author order. Use contributor with the Role property to specify other roles related to creation or stewardship of the resource.
+Author or originator of the intellectual content of the dataset: one or more agents, each a Person, an Organization or an @id reference. Either a JSON-LD @list object holding the agents (use it when author order matters, since a plain JSON array is unordered in RDF) or a plain array of agents. A single agent is still written as an array of one. Use contributor with the Role property to specify other roles related to creation or stewardship of the resource.
 
 Scope
 .....
@@ -1376,7 +1376,7 @@ CDIF
 
 Definition
 ..........
-see https://github.com/Cross-Domain-Interoperability-Framework/Discovery/issues/13 for discussion on how to make assertion about the sample registration and metadata distinct from statements about the physical object
+A catalog record, the metadata about a CDIF description. It is typed schema:Dataset and marked as a catalog record by the IRI reference {"@id": "dcat:CatalogRecord"} in schema:additionalType. dcat:CatalogRecord is never an @type, on this node or any other (review G1). See https://github.com/Cross-Domain-Interoperability-Framework/Discovery/issues/13 for discussion on how to make assertion about the sample registration and metadata distinct from statements about the physical object
 
 Scope
 .....
@@ -1775,7 +1775,7 @@ CDIF
 
 Definition
 ..........
-Primary key of the dataset: a cdif:Key whose cdif:isComposedOf is an ordered list of cdi:InstanceVariables (from schema:variableMeasured) that uniquely identify each data instance.
+Primary key of the dataset: a cdif:PrimaryKey whose cdif:isComposedOf is an ordered list of cdi:InstanceVariables (from schema:variableMeasured) that uniquely identify each data instance.
 
 Scope
 .....
@@ -1812,7 +1812,7 @@ CDIF
 Definition
 ..........
 **Dataset-scope** summary statistics — statistics that describe the dataset as a whole rather than any single variable (e.g. row count, dataset-wide totals, table-level checksums). Each entry is a cdi:Statistics bundle (one or more Statistic value objects) or a cdi:StatisticsCollection; inline or @id-reference to one declared elsewhere. cdif: namespaced — DDI-CDI has no `statistics` association from a dataset; this is a CDIF attachment property reserved for genuinely dataset-scope aggregates.
-Per-variable statistics MUST NOT appear here — they belong under `schema:variableMeasured[i].cdif:isDescribedBy_StatisticsCollection`, which is the direct JSON mapping of the DDI-CDI `InstanceVariable → isDescribedBy → StatisticsCollection` association. As a consequence, entries under `cdif:statistics` MUST NOT carry `cdif:appliesTo` (Statistics) or `cdif:indexedBy` (StatisticsCollection); those properties are the marker of a per-variable stat and require the variable-anchored path.
+Per-variable statistics MUST NOT appear here — they belong under `schema:variableMeasured[i].cdif:isDescribedByStatisticsCollection`, which is the direct JSON mapping of the DDI-CDI `InstanceVariable → isDescribedBy → StatisticsCollection` association. As a consequence, entries under `cdif:statistics` MUST NOT carry `cdif:appliesTo` (Statistics) or `cdif:indexedBy` (StatisticsCollection); those properties are the marker of a per-variable stat and require the variable-anchored path.
 
 Scope
 .....
@@ -2447,7 +2447,7 @@ CDIF
 
 Definition
 ..........
-Per-field physical mappings linking the variables measured by this DataDownload distribution to their physical representation in the file - column index, format, physical data type, null sequence, etc. Each item is a cdifPhysicalMapping or one of its specializations (cdifTextMapping for tabular text, cdifLocatorMapping for structured data); the dataset-type branches below tighten the item type.
+Per-field physical mappings linking the variables measured by this DataDownload distribution to their physical representation in the file - column index, format, physical data type, null sequence, etc. Each item is a cdifPhysicalMapping; an item typed cdif:TextMapping or cdif:LocatorMapping is also held to that specialization (cdifTextMapping for tabular text, cdifLocatorMapping for structured data). Dispatch is on @type, not anyOf: with anyOf, a TextMapping matched the open base branch and its own properties were never checked (review K2, 2026-12-01).
 
 Scope
 .....
@@ -2515,10 +2515,6 @@ CDIF
 
 Definition
 ..........
-Integrity fingerprint (checksum/hash) of this distribution's bytes (DDI-CDI DataFingerprint).
-
-Scope
-.....
 cdi:fingerprint - integrity fingerprint.
 </body>
                   </ownedComment>
@@ -2560,7 +2556,7 @@ CDIF
 
 Definition
 ..........
-see https://github.com/Cross-Domain-Interoperability-Framework/Discovery/issues/13 for discussion on how to make assertion about the sample registration and metadata distinct from statements about the physical object
+A catalog record, the metadata about a CDIF description. It is typed schema:Dataset and marked as a catalog record by the IRI reference {"@id": "dcat:CatalogRecord"} in schema:additionalType. dcat:CatalogRecord is never an @type, on this node or any other (review G1). See https://github.com/Cross-Domain-Interoperability-Framework/Discovery/issues/13 for discussion on how to make assertion about the sample registration and metadata distinct from statements about the physical object
 
 Scope
 .....
@@ -2596,10 +2592,6 @@ CDIF
 
 Definition
 ..........
-Reusable data-structure description for this distribution. One of the four DataStructure variants (DataStructure, Dimensional, Long, Wide) as an inline definition, or an @id reference to one declared elsewhere in the document or published at a resolvable URI. (A profile may further require the inline form via SHACL.)
-
-Scope
-.....
 cdi:isStructuredBy - general DataStructure variant.
 </body>
                   </ownedComment>
@@ -2632,10 +2624,6 @@ CDIF
 
 Definition
 ..........
-Reusable data-structure description for this distribution. One of the four DataStructure variants (DataStructure, Dimensional, Long, Wide) as an inline definition, or an @id reference to one declared elsewhere in the document or published at a resolvable URI. (A profile may further require the inline form via SHACL.)
-
-Scope
-.....
 cdi:isStructuredBy - dimensional (cube) variant.
 </body>
                   </ownedComment>
@@ -2668,10 +2656,6 @@ CDIF
 
 Definition
 ..........
-Reusable data-structure description for this distribution. One of the four DataStructure variants (DataStructure, Dimensional, Long, Wide) as an inline definition, or an @id reference to one declared elsewhere in the document or published at a resolvable URI. (A profile may further require the inline form via SHACL.)
-
-Scope
-.....
 cdi:isStructuredBy - long (narrow) variant.
 </body>
                   </ownedComment>
@@ -2704,10 +2688,6 @@ CDIF
 
 Definition
 ..........
-Reusable data-structure description for this distribution. One of the four DataStructure variants (DataStructure, Dimensional, Long, Wide) as an inline definition, or an @id reference to one declared elsewhere in the document or published at a resolvable URI. (A profile may further require the inline form via SHACL.)
-
-Scope
-.....
 cdi:isStructuredBy - wide (tabular) variant.
 </body>
                   </ownedComment>
@@ -2960,7 +2940,7 @@ CDIF
 
 Definition
 ..........
-specify the kind of service. Ideally this should be a resolvable identifier. Currently there is no widely adopted registry for serviceType identifiers, in large part because services might be defined at different levels of granularity, and classifications might focus on function, data formats, thematic content, security, or other aspects of the service definition. For interoperability, there must be an external arrangement between data providers and consumers on the strings that will be used to specify service types.
+specify the kind of service. An array since 2026-12-14; each item is a string, an @id reference, a schema:DefinedTerm or an inline skos:Concept. Ideally this should be a resolvable identifier. Currently there is no widely adopted registry for serviceType identifiers, in large part because services might be defined at different levels of granularity, and classifications might focus on function, data formats, thematic content, security, or other aspects of the service definition. For interoperability, there must be an external arrangement between data providers and consumers on the strings that will be used to specify service types.
 
 Scope
 .....
@@ -3857,7 +3837,7 @@ CDIF
 
 Definition
 ..........
-Per-field physical mappings linking the variables measured by this DataDownload distribution to their physical representation in the file - column index, format, physical data type, null sequence, etc. Each item is a cdifPhysicalMapping or one of its specializations (cdifTextMapping for tabular text, cdifLocatorMapping for structured data); the dataset-type branches below tighten the item type.
+Per-field physical mappings linking the variables measured by this DataDownload distribution to their physical representation in the file - column index, format, physical data type, null sequence, etc. Each item is a cdifPhysicalMapping; an item typed cdif:TextMapping or cdif:LocatorMapping is also held to that specialization (cdifTextMapping for tabular text, cdifLocatorMapping for structured data). Dispatch is on @type, not anyOf: with anyOf, a TextMapping matched the open base branch and its own properties were never checked (review K2, 2026-12-01).
 
 Scope
 .....
@@ -4299,7 +4279,7 @@ CDIF
 
 Definition
 ..........
-A short summary describing a dataset. This text will be indexed by search applications, so the more information here, the better.
+additional information about the agent or their relation to the described resource
 
 Scope
 .....
@@ -4343,7 +4323,7 @@ CDIF
 
 Definition
 ..........
-other labels by which the person might be known
+other labels by which the person might be known, as an array of strings. A single plain string was also accepted until 2026-12-14.
 
 Scope
 .....
@@ -4431,7 +4411,7 @@ CDIF
 
 Definition
 ..........
-restrict to email only. Schema.org allows telephone and postal contacts as well
+An email address or a contact web page (a form, an issue tracker), or both; at least one is required. Schema.org also allows telephone and postal contacts. A URL-only contact is ordinary in DCAT (a vcard:Kind with only vcard:hasURL), so requiring email made such records invalid.
 
 Scope
 .....
@@ -4759,7 +4739,7 @@ CDIF
 
 Definition
 ..........
-other labels by which the organization might be known
+other labels by which the organization might be known, as an array of strings. A single plain string was also accepted until 2026-12-14.
 
 Scope
 .....
@@ -4803,7 +4783,7 @@ CDIF
 
 Definition
 ..........
-A short summary describing a dataset. This text will be indexed by search applications, so the more information here, the better.
+additional information about the agent or their relation to the described resource
 
 Scope
 .....
@@ -5276,7 +5256,7 @@ CDIF
 
 Definition
 ..........
-Name for the controlled vocabulary responsible for this keyword.
+The controlled vocabulary responsible for this keyword, as EITHER a plain URI string identifying the vocabulary, OR an object reference ({"@id": "&lt;uri&gt;"}) to a vocabulary defined elsewhere in the document. Both forms are already in use across CDIF profiles and downstream ADA building blocks; permitting only the string form made the object form - the natural JSON-LD spelling of a reference - invalid, while this class's own union-type policy above explicitly anticipates both.
 
 Scope
 .....
@@ -5368,10 +5348,10 @@ Definition
 Properties for a schema.org identifier (schema:PropertyValue pattern).
 **Union-type policy:** In CDIF profile UML models an attribute typed as
 schema:Identifier / schema:PropertyValue is represented by a single attribute
-of that class type. The JSON Schema implementation permits the property value
-to be EITHER a plain string (interpreted as the bare identifier value) OR a
-full schema:PropertyValue object (with explicit @type, propertyID, value).
-Consumers should accept either form.
+of that class type. This block is the schema:PropertyValue object: @type and
+schema:value or schema:url are required. A plain string is accepted only where
+the using schema adds its own string branch, as cdifCore does for the
+Dataset's schema:identifier (review IG-1.5-schemaIdentifier).
 
 Scope
 .....
@@ -5665,7 +5645,7 @@ CDIF
 
 Definition
 ..........
-The fingerprint value (e.g., the hex digest). DataFingerprint.value.
+Width in pixels.
 
 Scope
 .....
@@ -5710,7 +5690,7 @@ CDIF
 
 Definition
 ..........
-unit of measurement as text
+Unit of measure, e.g. 'pixel'.
 
 Scope
 .....
@@ -5754,7 +5734,7 @@ CDIF
 
 Definition
 ..........
-URI or code identifying the unit of measure
+URI or code identifying the unit of measure, as a string or a schema:DefinedTerm. An @id reference or a skos:Concept is not accepted here (decided 2026-12-14); put a unit IRI in the string.
 
 Scope
 .....
@@ -5782,7 +5762,8 @@ CDIF
 
 Definition
 ..........
-Building block to implement relations to other resources using a URL and some semantics.
+Schema for a labeled link, a profile of schema.org/CreativeWork: a resolvable URL with an optional name and description. Optionally carries the DCAT relation surface (dcat:hadRole, dcterms:relation) for a link that expresses a typed relationship rather than a plain reference.
+Those two properties were a separate block, cdifDataType/cdifReference, which was an allOf of this schema plus exactly those two optional properties and nothing else -- its dcat:Relationship co-type mandate had already been removed because it made every labeled link unsatisfiable and broke every schema:license example that followed schema.org's own advice. Since both are optional, folding them in here changes no document's validity while removing a block and five levels of $defs/Reference indirection. cdifReference was retired 2026-09-23.
 
 Scope
 .....
@@ -5945,7 +5926,10 @@ CDIF
 
 Definition
 ..........
-URI of the related resource (DCAT canonical pointer to what is being related to; distinct from schema:url which is the presentation URL inherited from labeledLink).
+The related resource -- the DCAT canonical pointer to what is being related to, which is distinct from schema:url, the presentation URL of the link itself.
+An @id reference is the RECOMMENDED form and a string is permitted, which is DCMI's own position: "Recommended practice is to identify the related resource by means of a URI. If this is not possible or feasible, a string conforming to a formal identification system may be provided." DCMI declares no rdfs:range for this property, and of the 13 DCMI properties carrying an "intended to be used with non-literal values" restriction, this is deliberately not one. dcat.ttl does not re-declare or constrain it at all -- the only triple mentioning it in the whole DCAT vocabulary is `dcat:distribution rdfs:subPropertyOf dcterms:relation`.
+So objectReference-only would be stricter than both DCAT and DCMI and would reject a form the specification sanctions. The anyOf matches how schema:additionalType is handled here: both forms valid, the object form used in examples and required only where a `contains` pins a specific value.
+It was string-only until 2026-10-01, which rejected the @id form outright. Reported from outside by a PSDI validator taking a things-not-strings approach (profile-core#16): their DCAT catalogue mirrors the DCAT-3 spec examples and wrote {"@id": ...}, which failed both layers -- while CDIF's own documented URI serialization policy (agents.md) says URI values SHOULD be {"@id": ...}. The register required the one form its own policy argues against.
 
 Scope
 .....
@@ -5988,7 +5972,9 @@ CDIF
 
 Definition
 ..........
-Role of the related resource as a SKOS Concept (DCAT canonical role slot).
+Role of the related resource. Present only on a link that expresses a relationship; a plain labeled link such as a license omits it.
+DCAT's declared range is dcat:Role (dcat.ttl: rdfs:range dcat:Role, and dcat:Role rdfs:subClassOf skos:Concept), so the DCAT-native form is a node typed dcat:Role. That form was NOT accepted here before 2026-10-01: this property was cdifConceptOrTermOrString alone, which matches a bare string, a sealed @id reference, a schema:DefinedTerm or a skos:Concept -- none of which a dcat:Role-typed node satisfies, because JSON Schema does no subclass reasoning.
+dcat:Role is added as a branch rather than replacing the others, so the DCAT-native form becomes valid without invalidating anything already written. Note this leaves CDIF LOOSER than DCAT, deliberately: DCAT's range is dcat:Role alone, and CDIF also accepts a plain skos:Concept, a DefinedTerm, an @id reference and a string. That is the same both-forms stance taken on dcterms:relation, and it is a choice rather than an oversight -- do not read the extra branches as something not yet tightened.
 
 Scope
 .....
@@ -6265,7 +6251,7 @@ CDIF
 
 Definition
 ..........
-Entities the activity used. Per PROV-O each value denotes a prov:Entity. An item may be (1) a string URI or free-text reference, (2) an {@id} reference, (3) an inline entity object carrying an @type that includes prov:Entity plus a schema.org type for the kind of thing used, e.g. ["prov:Entity","schema:Thing"] (instrument), ["prov:Entity","schema:CreativeWork"] (method/protocol), or ["prov:Entity","schema:SoftwareApplication"] (software), or (4) a role-keyed wrapper naming what was used through one of the recognized "used" relations (schema:instrument, bios:computationalTool, prov:reagent). Base leaves the wrapped value loose; profiles/extensions (e.g. cdifProvActivity, adaProduct) pin its shape (Instrument, ComputationalTool, Reagent, ...).
+Entities the activity used. Optional. Each item is a string (an IRI or a free-text name) or an object that identifies the entity by @id. The @id reference is deliberately NOT sealed: an extending profile may describe the entity in place as long as it keeps the @id, and a profile that wants only bare references can seal it itself. Role-keyed wrappers (an object whose key names a role, with no @id) are not accepted; in the schema.org implementation what an activity used is recorded with schema:instrument and schema:object instead.
 
 Scope
 .....
@@ -6464,7 +6450,10 @@ CDIF
 
 Definition
 ..........
-URI of the related resource (DCAT canonical pointer to what is being related to; distinct from schema:url which is the presentation URL inherited from labeledLink).
+The related resource -- the DCAT canonical pointer to what is being related to, which is distinct from schema:url, the presentation URL of the link itself.
+An @id reference is the RECOMMENDED form and a string is permitted, which is DCMI's own position: "Recommended practice is to identify the related resource by means of a URI. If this is not possible or feasible, a string conforming to a formal identification system may be provided." DCMI declares no rdfs:range for this property, and of the 13 DCMI properties carrying an "intended to be used with non-literal values" restriction, this is deliberately not one. dcat.ttl does not re-declare or constrain it at all -- the only triple mentioning it in the whole DCAT vocabulary is `dcat:distribution rdfs:subPropertyOf dcterms:relation`.
+So objectReference-only would be stricter than both DCAT and DCMI and would reject a form the specification sanctions. The anyOf matches how schema:additionalType is handled here: both forms valid, the object form used in examples and required only where a `contains` pins a specific value.
+It was string-only until 2026-10-01, which rejected the @id form outright. Reported from outside by a PSDI validator taking a things-not-strings approach (profile-core#16): their DCAT catalogue mirrors the DCAT-3 spec examples and wrote {"@id": ...}, which failed both layers -- while CDIF's own documented URI serialization policy (agents.md) says URI values SHOULD be {"@id": ...}. The register required the one form its own policy argues against.
 
 Scope
 .....
@@ -6507,7 +6496,9 @@ CDIF
 
 Definition
 ..........
-Role of the related resource as a SKOS Concept (DCAT canonical role slot).
+Role of the related resource. Present only on a link that expresses a relationship; a plain labeled link such as a license omits it.
+DCAT's declared range is dcat:Role (dcat.ttl: rdfs:range dcat:Role, and dcat:Role rdfs:subClassOf skos:Concept), so the DCAT-native form is a node typed dcat:Role. That form was NOT accepted here before 2026-10-01: this property was cdifConceptOrTermOrString alone, which matches a bare string, a sealed @id reference, a schema:DefinedTerm or a skos:Concept -- none of which a dcat:Role-typed node satisfies, because JSON Schema does no subclass reasoning.
+dcat:Role is added as a branch rather than replacing the others, so the DCAT-native form becomes valid without invalidating anything already written. Note this leaves CDIF LOOSER than DCAT, deliberately: DCAT's range is dcat:Role alone, and CDIF also accepts a plain skos:Concept, a DefinedTerm, an @id reference and a string. That is the same both-forms stance taken on dcterms:relation, and it is a choice rather than an oversight -- do not read the extra branches as something not yet tightened.
 
 Scope
 .....
@@ -6663,7 +6654,7 @@ CDIF
 
 Definition
 ..........
-date of most recent update to the metadata content
+ISO 8601 date of the most recent update to the metadata content; YYYY, YYYY-MM, YYYY-MM-DD, or a date-time such as 2024-05-17T13:45:00Z.
 
 Scope
 .....
@@ -6751,6 +6742,10 @@ CDIF
 
 Definition
 ..........
+this must be the @id value of the node containing the resource description metadata
+
+Scope
+.....
 schema:about - @id back-pointer to the described Dataset.
 </body>
                   </ownedComment>
@@ -6791,6 +6786,10 @@ CDIF
 
 Definition
 ..........
+this must be the @id value of the node containing the resource description metadata
+
+Scope
+.....
 schema:about - the resource this metadata record (CatalogRecord) describes.
 </body>
                   </ownedComment>
@@ -7165,7 +7164,7 @@ CDIF
 
 Definition
 ..........
-Alternate or abbreviated name(s) for this place.
+Alternate or abbreviated name(s) for this place, as plain strings. An alternate identifier goes in schema:sameAs.
 
 Scope
 .....
@@ -7297,7 +7296,7 @@ CDIF
 
 Definition
 ..........
-URI or code identifying the unit of measure
+URI or code identifying the unit of measure, as a string or a schema:DefinedTerm. An @id reference or a skos:Concept is not accepted here (decided 2026-12-14); put a unit IRI in the string.
 
 Scope
 .....
@@ -7342,7 +7341,7 @@ CDIF
 
 Definition
 ..........
-unit of measurement as text
+Unit of measurement as text. On a variable typed both schema:PropertyValue and cdi:InstanceVariable, schema:unitText / schema:unitCode are the unit properties, and cdif:simpleUnitOfMeasure may also appear; a RepresentedVariable, or an InstanceVariable that is not also a PropertyValue, uses simpleUnitOfMeasure instead (review F3).
 
 Scope
 .....
@@ -7802,7 +7801,7 @@ CDIF
 
 Definition
 ..........
-identifier for a named time ordinal era that is older bound of time interval, e.g. 'isc:LowerDevonian'
+reference to the named time ordinal era that is the older bound of the interval, e.g. {'@id': 'isc:LowerDevonian'}
 
 Scope
 .....
@@ -7838,7 +7837,7 @@ CDIF
 
 Definition
 ..........
-identifier for a named time ordinal era that is younger bound of time interval, e.g. 'isc:LowerDevonian'
+reference to the named time ordinal era that is the younger bound of the interval, e.g. {'@id': 'isc:LowerDevonian'}
 
 Scope
 .....
@@ -8071,7 +8070,7 @@ CDIF
 
 Definition
 ..........
-The fingerprint value (e.g., the hex digest). DataFingerprint.value.
+Width in pixels.
 
 Scope
 .....
@@ -8115,7 +8114,7 @@ CDIF
 
 Definition
 ..........
-specify the quality measure that is reported, by name, with an ID ref, or as a Defined Term
+specify the quality measure that is reported. An array since 2026-12-14; each item is a name, an ID ref, a Defined Term or an inline skos:Concept (the shared cdifConceptOrTermOrString union)
 
 Scope
 .....
@@ -8855,7 +8854,7 @@ CDIF
 
 Definition
 ..........
-identifier for a temporal reference system; default is million years before prsent as a decimal number
+identifier for a temporal reference system, as a URI string or an object reference ({"@id": ...}), matching the SHACL rule and the guide (review IG-1.2-hasTRS); default is million years before present as a decimal number
 
 Scope
 .....
@@ -8908,10 +8907,6 @@ CDIF
 
 Definition
 ..........
-CDIF Instance Variable
-
-Scope
-.....
 A cdi:InstanceVariable as referenced by schema:variableMeasured. Carries the variable's identification, physical data type, value domains, units, function, source, and concept-or-term references.
 </body>
                </ownedComment>
@@ -9076,7 +9071,7 @@ CDIF
 
 Definition
 ..........
-Alternate or abbreviated name(s) for this place.
+Alternate or abbreviated name(s) for this place, as plain strings. An alternate identifier goes in schema:sameAs.
 
 Scope
 .....
@@ -9111,7 +9106,7 @@ CDIF
 
 Definition
 ..........
-identifier or name for the data type concept.
+identifier or name for the data type concept. Optional, but recommended.
 
 Scope
 .....
@@ -9243,7 +9238,7 @@ CDIF
 
 Definition
 ..........
-URI or code identifying the unit of measure
+URI or code identifying the unit of measure, as a string or a schema:DefinedTerm. An @id reference or a skos:Concept is not accepted here (decided 2026-12-14); put a unit IRI in the string.
 
 Scope
 .....
@@ -9288,7 +9283,7 @@ CDIF
 
 Definition
 ..........
-unit of measurement as text
+Unit of measure, e.g. 'pixel'.
 
 Scope
 .....
@@ -9358,7 +9353,7 @@ CDIF
 
 Definition
 ..........
-The unit in which the data values are measured (kg, pound, euro), expressed as a simple string, in cases where no additional information is available (in the legacy system) or needed (as in the case of broad agreement within the community of use [i.e., ISO country codes, currencies, etc. in SDMX])
+The unit in which the data values are measured (kg, pound, euro), expressed as a simple string, in cases where no additional information is available (in the legacy system) or needed (as in the case of broad agreement within the community of use [i.e., ISO country codes, currencies, etc. in SDMX]). Which unit property to use -- a variable typed both schema:PropertyValue and cdi:InstanceVariable (the usual schema:variableMeasured item) states its unit with schema:unitText / schema:unitCode, and this property may also appear, since the model is open-world; a cdi:InstanceVariable that is not also a schema:PropertyValue uses this property (review F3).
 
 Scope
 .....
@@ -9515,10 +9510,6 @@ CDIF
 
 Definition
 ..........
-Essentially the same as schema:propertyID. References to concepts that this variable measures or represents. When the dataset's distribution carries cdi:isStructuredBy (CDIF Data Structure profile), cdif:uses references the RepresentedVariable that supplies the represented-variable-level properties below, which are then NOT duplicated on the InstanceVariable.
-
-Scope
-.....
 cdif:uses - concept-or-term reference(s) for what this InstanceVariable measures or represents (string-shorthand permitted in JSON).
 </body>
                   </ownedComment>
@@ -9587,7 +9578,7 @@ CDIF
 
 Definition
 ..........
-The unit in which the data values are measured, expressed as a controlled-vocabulary entry (RepresentedVariable.describedUnitOfMeasure). For a plain-string unit, use cdif:simpleUnitOfMeasure instead.
+The unit in which the data values are measured, expressed as a controlled-vocabulary entry (RepresentedVariable.describedUnitOfMeasure): one value, a string, an @id reference, a schema:DefinedTerm or an inline skos:Concept, as on a RepresentedVariable. A string is accepted since 2026-12-14; cdif:simpleUnitOfMeasure remains the property for a unit with no vocabulary behind it.
 
 Scope
 .....
@@ -9659,7 +9650,7 @@ CDIF
 
 Definition
 ..........
-reference to an instance variable defined for this dataset
+Reference to the instance variable, defined for this dataset, that this attribute variable qualifies. For Data Description records with no data structure; within a structure, the cdi:AttributeComponent's cdif:qualifies governs, and this should agree with it (review G5).
 
 Scope
 .....
@@ -9699,14 +9690,14 @@ A ValueAndConceptDescription giving the formal description (ranges, patterns, cl
 
 Scope
 .....
-cdif:isDescribedBy_StatisticsCollection - the statistics collection describing this variable.
+cdif:isDescribedByStatisticsCollection - the statistics collection describing this variable.
 </body>
                   </ownedComment>
                   <lowerValue xmi:id="DiscoveryDataDescriptionStructure.InstanceVariable-isDescribedBy-lowerValue" xmi:uuid="https://w3id.org/cdif/data_structure/1.1/composite/xmi/#InstanceVariable-isDescribedBy-lowerValue" xmi:type="uml:LiteralInteger">
                      <value>0</value>
                   </lowerValue>
-                  <upperValue xmi:id="DiscoveryDataDescriptionStructure.InstanceVariable-isDescribedBy-upperValue" xmi:uuid="https://w3id.org/cdif/data_structure/1.1/composite/xmi/#InstanceVariable-isDescribedBy-upperValue" xmi:type="uml:LiteralUnlimitedNatural">
-                     <value>*</value>
+                  <upperValue xmi:id="DiscoveryDataDescriptionStructure.InstanceVariable-isDescribedBy-upperValue" xmi:uuid="https://w3id.org/cdif/data_structure/1.1/composite/xmi/#InstanceVariable-isDescribedBy-upperValue" xmi:type="uml:LiteralInteger">
+                     <value>1</value>
                   </upperValue>
                   <name>isDescribedBy</name>
                   <type xmi:idref="DiscoveryDataDescriptionStructure.StatisticsCollection"/>
@@ -9843,6 +9834,10 @@ CDIF
 
 Definition
 ..........
+Value domain for a substantive conceptual domain. Typically a description and/or enumeration of allowed values of interest.
+
+Scope
+.....
 The substantive value domain for a variable (cdi:takesSubstantiveValuesFrom). May take values from an EnumerationDomain and be described by a ValueAndConceptDescription.
 </body>
                </ownedComment>
@@ -9997,6 +9992,10 @@ CDIF
 
 Definition
 ..........
+Specification of possible sentinel values used by a variable. Sentinel values are special values used to indicate various invalid conditions for a variable, e.g. below detection, missing value.
+
+Scope
+.....
 Sentinel (missing / NA) value domain for a variable (cdi:takesSentinelValuesFrom).
 </body>
                </ownedComment>
@@ -10264,10 +10263,6 @@ CDIF
 
 Definition
 ..........
-Formal description of a set of values.
-
-Scope
-.....
 Description of the values / concepts a value domain admits: ranges (min/max value inclusive/exclusive), patterns (regularExpression, formatPattern, logicalExpression), classification level, recommended data type, default / required / external-definition info, plus general label / description / purpose annotations.
 </body>
                </ownedComment>
@@ -10825,7 +10820,7 @@ CDIF
 
 Definition
 ..........
-Human-readable label(s) for display. CDIF simplification (plain string) of DDI-CDI TextMapping.displayLabel, whose model type is LabelForDisplay. Per the cdi/cdif namespace policy a structured-string type simplified to a plain string is in the cdif namespace.
+Human-readable label(s) for display, each a plain string or a language-tagged value ({"@value", "@language"}, accepted since 2026-12-14). CDIF simplification of DDI-CDI TextMapping.displayLabel, whose model type is LabelForDisplay. Per the cdi/cdif namespace policy a structured-string type simplified in this way is in the cdif namespace.
 
 Scope
 .....
@@ -11421,7 +11416,7 @@ CDIF
 
 Definition
 ..........
-The type of numeric value carried in cdi:content — decimal, float, or double.
+The type of numeric value carried in cdif:content — decimal, float, or double.
 
 Scope
 .....
@@ -12261,6 +12256,10 @@ CDIF
 
 Definition
 ..........
+Whether column header names are case-sensitive. From DDI-CDI PhysicalSegmentLayout.headerIsCaseSensitive.
+
+Scope
+.....
 cdi:headerIsCaseSensitive - whether header matching is case-sensitive.
 </body>
                   </ownedComment>
@@ -12296,7 +12295,7 @@ CDIF
 
 Definition
 ..........
-Allowed line terminators, in order (default [CRLF, LF]).
+Allowed line terminators, in order. No default -- the [CRLF, LF] this description named until 2026-12-01 came from CSVW and DDI-CDI defines none (review G6).
 
 Scope
 .....
@@ -12370,6 +12369,10 @@ CDIF
 
 Definition
 ..........
+The character used to escape special characters in the data. From DDI-CDI PhysicalSegmentLayout.escapeCharacter.
+
+Scope
+.....
 cdi:escapeCharacter - escape character within quoted values.
 </body>
                   </ownedComment>
@@ -12510,6 +12513,10 @@ CDIF
 
 Definition
 ..........
+Whether whitespace at the start of a value is ignored. No default -- DDI-CDI defines none and quotes two sources that disagree (CSVW false, Frictionless CSV Dialect true); the default of true this carried until 2026-12-01 picked one silently (review G6).
+
+Scope
+.....
 cdi:skipInitialSpace - whether to skip initial whitespace.
 </body>
                   </ownedComment>
@@ -12580,6 +12587,10 @@ CDIF
 
 Definition
 ..........
+Whether consecutive delimiters should be treated as a single delimiter. From DDI-CDI PhysicalSegmentLayout.treatConsecutiveDelimitersAsOne.
+
+Scope
+.....
 cdi:treatConsecutiveDelimitersAsOne - whether consecutive delimiters collapse.
 </body>
                   </ownedComment>
@@ -12654,7 +12665,7 @@ CDIF
 
 Definition
 ..........
-Direction in which columns are arranged in each row (DDI-CDI TabularTextDataSet.tableDirection, TableDirectionValues enumeration).
+Direction in which columns are arranged in each row (DDI-CDI TabularTextDataSet.tableDirection, TableDirectionValues enumeration). No default; the Auto this carried until 2026-12-01 is not defined by DDI-CDI (review G6).
 
 Scope
 .....
@@ -12970,7 +12981,7 @@ CDIF
 
 Definition
 ..........
-The fingerprint value (e.g., the hex digest). DataFingerprint.value.
+Width in pixels.
 
 Scope
 .....
@@ -13009,10 +13020,6 @@ CDIF
 
 Definition
 ..........
-Identifier or name of the algorithm specification (e.g., SHA-256, MD5). DataFingerprint.algorithmSpecification.
-
-Scope
-.....
 cdi:algorithmSpecification - specification document / URI of the algorithm.
 </body>
                   </ownedComment>
@@ -13048,10 +13055,6 @@ CDIF
 
 Definition
 ..........
-Version of the fingerprint algorithm/specification. DataFingerprint.algorithmVersion.
-
-Scope
-.....
 cdi:algorithmVersion - version of the algorithm.
 </body>
                   </ownedComment>
@@ -13087,10 +13090,6 @@ CDIF
 
 Definition
 ..........
-The kind of fingerprint (e.g., checksum, hash, digest). DataFingerprint.typeOfFingerprint.
-
-Scope
-.....
 cdi:typeOfFingerprint - kind of fingerprint (e.g. checksum, hash, signature).
 </body>
                   </ownedComment>
@@ -13135,11 +13134,7 @@ CDIF
 
 Definition
 ..........
-set of Variables that uniquely identify a data instance, expressed as an ordered list of cdi:ComponentPosition wrappers (unified with cdifKey's cdi:ComponentPosition model).
-
-Scope
-.....
-Primary key of the dataset: a cdif:Key whose cdif:isComposedOf is an ordered list of ComponentPosition entries, each indexing the InstanceVariable at that position in the key.
+Primary key of the dataset: a cdif:PrimaryKey whose cdif:isComposedOf is an ordered list of ComponentPosition entries, each indexing the InstanceVariable at that position in the key.
 </body>
                </ownedComment>
                <name>PrimaryKey</name>
@@ -13206,7 +13201,7 @@ CDIF
 
 Definition
 ..........
-Ordered list of cdi:ComponentPosition wrappers. Each wrapper carries cdi:indexes (an inline cdifInstanceVariable or @id-reference to one declared elsewhere in the dataset) and cdi:value (the integer position in the key, 0- or 1-based).
+Ordered list of 'cdi:ComponentPosition' wrappers. Each wrapper carries 'cdif:indexes' (an @id-reference to a 'cdi:InstanceVariable' declared elsewhere in the dataset) and 'cdif:value' (the 1-based integer position in the key).
 
 Scope
 .....
@@ -13242,7 +13237,7 @@ CDIF
 
 Definition
 ..........
-Ordered list of cdi:ComponentPosition wrappers. Each wrapper carries cdi:indexes (an inline cdifInstanceVariable or @id-reference to one declared elsewhere in the dataset) and cdi:value (the integer position in the key, 0- or 1-based).
+Ordered list of 'cdi:ComponentPosition' wrappers. Each wrapper carries 'cdif:indexes' (an @id-reference to a 'cdi:InstanceVariable' declared elsewhere in the dataset) and 'cdif:value' (the 1-based integer position in the key).
 
 Scope
 .....
@@ -13352,10 +13347,6 @@ CDIF
 
 Definition
 ..........
-1-based position of this component in the key.
-
-Scope
-.....
 cdif:position - 1-based position of the component in the key.
 </body>
                   </ownedComment>
@@ -13387,7 +13378,7 @@ CDIF
 
 Definition
 ..........
-The representedVariable this position indexes — an @id-reference to a variable declared elsewhere in the dataStructure.
+The variable this position indexes -- an @id-reference to one declared elsewhere in the document. At dataset level (cdif:hasPrimaryKey) that is a 'cdi:InstanceVariable' in 'schema:variableMeasured'; at data-structure level (cdif:hasPrimaryKey, cdif:hasForeignKey) it is a cdi:RepresentedVariable in the structure. The value is a bare objectReference either way- a key names variables that are defined once and referenced from the key, so an inline variable here would be a second copy of a node that already exists.
 
 Scope
 .....
@@ -13434,10 +13425,6 @@ CDIF
 
 Definition
 ..........
-A named bundle of one or more Statistic value objects for an instance variable, optionally weighted, optionally broken down by Category.
-
-Scope
-.....
 A named bundle of statistic value objects for an instance variable: typeOfStatistic, scale, content / numeric value, etc. Optionally weighted (by an InstanceVariable) and applies to one or more InstanceVariables.
 </body>
                </ownedComment>
@@ -13571,7 +13558,7 @@ CDIF
 
 Definition
 ..........
-The type of numeric value carried in cdi:content — decimal, float, or double.
+The type of numeric value carried in cdif:content — decimal, float, or double.
 
 Scope
 .....
@@ -13711,7 +13698,7 @@ CDIF
 
 Definition
 ..........
-CDIF addition (not in canonical DDI-CDI): the InstanceVariable(s) this Statistics bundle summarizes — the per-bundle "what these numbers describe" link. Used **only** when this Statistics bundle sits inside a StatisticsCollection that indexes more than one variable, to disambiguate which variable each bundle describes. It MUST NOT appear on a Statistics bundle attached at Dataset level via `cdif:statistics`; per-variable stats belong under `schema:variableMeasured[i].cdif:isDescribedBy_StatisticsCollection` (the direct JSON mapping of the DDI-CDI `InstanceVariable.isDescribedBy` association).
+CDIF addition (not in canonical DDI-CDI): the InstanceVariable(s) this Statistics bundle summarizes — the per-bundle "what these numbers describe" link. Used **only** when this Statistics bundle sits inside a StatisticsCollection that indexes more than one variable, to disambiguate which variable each bundle describes. It MUST NOT appear on a Statistics bundle attached at Dataset level via `cdif:statistics`; per-variable stats belong under `schema:variableMeasured[i].cdif:isDescribedByStatisticsCollection` (the direct JSON mapping of the DDI-CDI `InstanceVariable.isDescribedBy` association).
 
 Scope
 .....
@@ -13726,7 +13713,7 @@ cdif:appliesTo - the InstanceVariable(s) this Statistics bundle describes.
                   </upperValue>
                   <name>appliesTo</name>
                   <type xmi:idref="DiscoveryDataDescriptionStructure.InstanceVariable"/>
-                  <association xmi:idref="DiscoveryDataDescriptionStructure.Statistics_appliesTo_InstanceVariable"/>
+                  <association xmi:idref="DiscoveryDataDescriptionStructure.CategoryStatistics_appliesTo_InstanceVariable"/>
                </ownedAttribute>
                <ownedAttribute xmi:id="DiscoveryDataDescriptionStructure.Statistics-hasWeight" xmi:uuid="https://w3id.org/cdif/data_structure/1.1/composite/xmi/#Statistics-hasWeight" xmi:type="uml:Property">
                   <ownedComment xmi:id="DiscoveryDataDescriptionStructure.Statistics-hasWeight-ownedComment" xmi:uuid="https://w3id.org/cdif/data_structure/1.1/composite/xmi/#Statistics-hasWeight-ownedComment" xmi:type="uml:Comment">
@@ -13747,7 +13734,7 @@ CDIF
 
 Definition
 ..........
-The InstanceVariable whose values were used as weights (inline cdifInstanceVariable node or an @id-reference).
+The InstanceVariable whose values were used as weights when computing the Statistic entries, as an @id reference to a variable declared in schema:variableMeasured (review IG-1.4-hasWeight).
 
 Scope
 .....
@@ -13762,71 +13749,7 @@ cdif:hasWeight - the InstanceVariable whose values were used as weights.
                   </upperValue>
                   <name>hasWeight</name>
                   <type xmi:idref="DiscoveryDataDescriptionStructure.InstanceVariable"/>
-                  <association xmi:idref="DiscoveryDataDescriptionStructure.Statistics_hasWeight_InstanceVariable"/>
-               </ownedAttribute>
-               <ownedAttribute xmi:id="DiscoveryDataDescriptionStructure.Statistics-has" xmi:uuid="https://w3id.org/cdif/data_structure/1.1/composite/xmi/#Statistics-has" xmi:type="uml:Property" aggregation="composite">
-                  <ownedComment xmi:id="DiscoveryDataDescriptionStructure.Statistics-has-ownedComment" xmi:uuid="https://w3id.org/cdif/data_structure/1.1/composite/xmi/#Statistics-has-ownedComment" xmi:type="uml:Comment">
-                     <annotatedElement xmi:idref="DiscoveryDataDescriptionStructure.Statistics-has"/>
-                     <body>Documentation
-=============
-
-Original
---------
-
-Reference
-.........
-cdif:has_CategoryStatistics
-
-
-CDIF
-----
-
-Definition
-..........
-cdif:has_CategoryStatistics - per-category statistics within this bundle.
-</body>
-                  </ownedComment>
-                  <lowerValue xmi:id="DiscoveryDataDescriptionStructure.Statistics-has-lowerValue" xmi:uuid="https://w3id.org/cdif/data_structure/1.1/composite/xmi/#Statistics-has-lowerValue" xmi:type="uml:LiteralInteger">
-                     <value>0</value>
-                  </lowerValue>
-                  <upperValue xmi:id="DiscoveryDataDescriptionStructure.Statistics-has-upperValue" xmi:uuid="https://w3id.org/cdif/data_structure/1.1/composite/xmi/#Statistics-has-upperValue" xmi:type="uml:LiteralUnlimitedNatural">
-                     <value>*</value>
-                  </upperValue>
-                  <name>has</name>
-                  <type xmi:idref="DiscoveryDataDescriptionStructure.CategoryStatistics"/>
-                  <association xmi:idref="DiscoveryDataDescriptionStructure.Statistics_has_CategoryStatistics"/>
-               </ownedAttribute>
-               <ownedAttribute xmi:id="DiscoveryDataDescriptionStructure.Statistics-has-Statistics" xmi:uuid="https://w3id.org/cdif/data_structure/1.1/composite/xmi/#Statistics-has-Statistics" xmi:type="uml:Property" aggregation="composite">
-                  <ownedComment xmi:id="DiscoveryDataDescriptionStructure.Statistics-has-Statistics-ownedComment" xmi:uuid="https://w3id.org/cdif/data_structure/1.1/composite/xmi/#Statistics-has-Statistics-ownedComment" xmi:type="uml:Comment">
-                     <annotatedElement xmi:idref="DiscoveryDataDescriptionStructure.Statistics-has-Statistics"/>
-                     <body>Documentation
-=============
-
-Original
---------
-
-Reference
-.........
-cdi:has_Statistics
-
-
-CDIF
-----
-
-Definition
-..........
-cdif:has_Statistics - nested statistic bundles.
-</body>
-                  </ownedComment>
-                  <lowerValue xmi:id="DiscoveryDataDescriptionStructure.Statistics-has-Statistics-lowerValue" xmi:uuid="https://w3id.org/cdif/data_structure/1.1/composite/xmi/#Statistics-has-Statistics-lowerValue" xmi:type="uml:LiteralInteger">
-                     <value>0</value>
-                  </lowerValue>
-                  <upperValue xmi:id="DiscoveryDataDescriptionStructure.Statistics-has-Statistics-upperValue" xmi:uuid="https://w3id.org/cdif/data_structure/1.1/composite/xmi/#Statistics-has-Statistics-upperValue" xmi:type="uml:LiteralUnlimitedNatural">
-                     <value>*</value>
-                  </upperValue>
-                  <name>has</name>
-                  <type xmi:idref="DiscoveryDataDescriptionStructure.Statistics"/>
-                  <association xmi:idref="DiscoveryDataDescriptionStructure.Statistics_has_Statistics"/>
+                  <association xmi:idref="DiscoveryDataDescriptionStructure.CategoryStatistics_hasWeight_InstanceVariable"/>
                </ownedAttribute>
             </packagedElement>
             <packagedElement xmi:id="DiscoveryDataDescriptionStructure.CategoryStatistics" xmi:uuid="https://w3id.org/cdif/data_structure/1.1/composite/xmi/#CategoryStatistics" xmi:type="uml:Class">
@@ -13858,14 +13781,49 @@ CDIF
 
 Definition
 ..........
-Statistics for a specific Category of an instance variable within a data set.
-
-Scope
-.....
-Statistics broken down by Category. cdif:isComposedOf is a list of per-category Statistics; cdif:for points at the Category each is for.
+Statistics for one category of an instance variable. A specialization of Statistics: it carries every Statistics property and adds cdif:for, the category the values are for. A member of a StatisticsCollection, beside the Statistics bundles.
 </body>
                </ownedComment>
                <name>CategoryStatistics</name>
+               <generalization xmi:id="DiscoveryDataDescriptionStructure.CategoryStatistics-generalization-Statistics" xmi:uuid="https://w3id.org/cdif/data_structure/1.1/composite/xmi/#CategoryStatistics-generalization-Statistics" xmi:type="uml:Generalization">
+                  <general xmi:idref="DiscoveryDataDescriptionStructure.Statistics"/>
+               </generalization>
+               <ownedAttribute xmi:id="DiscoveryDataDescriptionStructure.CategoryStatistics-for" xmi:uuid="https://w3id.org/cdif/data_structure/1.1/composite/xmi/#CategoryStatistics-for" xmi:type="uml:Property">
+                  <ownedComment xmi:id="DiscoveryDataDescriptionStructure.CategoryStatistics-for-ownedComment" xmi:uuid="https://w3id.org/cdif/data_structure/1.1/composite/xmi/#CategoryStatistics-for-ownedComment" xmi:type="uml:Comment">
+                     <annotatedElement xmi:idref="DiscoveryDataDescriptionStructure.CategoryStatistics-for"/>
+                     <body>Documentation
+=============
+
+Original
+--------
+
+Reference
+.........
+cdif:for
+
+
+CDIF
+----
+
+Definition
+..........
+The category this CategoryStatistics is for- a string, a defined term, a skos:Concept, or an @id reference to one.
+
+Scope
+.....
+cdif:for - the category these statistics are for: a string, a schema:DefinedTerm, a skos:Concept, or an @id reference to one.
+</body>
+                  </ownedComment>
+                  <lowerValue xmi:id="DiscoveryDataDescriptionStructure.CategoryStatistics-for-lowerValue" xmi:uuid="https://w3id.org/cdif/data_structure/1.1/composite/xmi/#CategoryStatistics-for-lowerValue" xmi:type="uml:LiteralInteger">
+                     <value>1</value>
+                  </lowerValue>
+                  <upperValue xmi:id="DiscoveryDataDescriptionStructure.CategoryStatistics-for-upperValue" xmi:uuid="https://w3id.org/cdif/data_structure/1.1/composite/xmi/#CategoryStatistics-for-upperValue" xmi:type="uml:LiteralInteger">
+                     <value>1</value>
+                  </upperValue>
+                  <name>for</name>
+                  <type xmi:idref="DiscoveryDataDescriptionStructure.CdifConceptOrTermOrString"/>
+                  <association xmi:idref="DiscoveryDataDescriptionStructure.CategoryStatistics_for_CdifConceptOrTermOrString"/>
+               </ownedAttribute>
                <ownedAttribute xmi:id="DiscoveryDataDescriptionStructure.CategoryStatistics-identifier" xmi:uuid="https://w3id.org/cdif/data_structure/1.1/composite/xmi/#CategoryStatistics-identifier" xmi:type="uml:Property">
                   <ownedComment xmi:id="DiscoveryDataDescriptionStructure.CategoryStatistics-identifier-ownedComment" xmi:uuid="https://w3id.org/cdif/data_structure/1.1/composite/xmi/#CategoryStatistics-identifier-ownedComment" xmi:type="uml:Comment">
                      <annotatedElement xmi:idref="DiscoveryDataDescriptionStructure.CategoryStatistics-identifier"/>
@@ -13910,9 +13868,9 @@ Scope
                   <name>identifier</name>
                   <type xmi:idref="DiscoveryDataDescriptionStructure.XsdAnyUri"/>
                </ownedAttribute>
-               <ownedAttribute xmi:id="DiscoveryDataDescriptionStructure.CategoryStatistics-isComposedOf" xmi:uuid="https://w3id.org/cdif/data_structure/1.1/composite/xmi/#CategoryStatistics-isComposedOf" xmi:type="uml:Property" aggregation="composite">
-                  <ownedComment xmi:id="DiscoveryDataDescriptionStructure.CategoryStatistics-isComposedOf-ownedComment" xmi:uuid="https://w3id.org/cdif/data_structure/1.1/composite/xmi/#CategoryStatistics-isComposedOf-ownedComment" xmi:type="uml:Comment">
-                     <annotatedElement xmi:idref="DiscoveryDataDescriptionStructure.CategoryStatistics-isComposedOf"/>
+               <ownedAttribute xmi:id="DiscoveryDataDescriptionStructure.CategoryStatistics-typeOfStatistic" xmi:uuid="https://w3id.org/cdif/data_structure/1.1/composite/xmi/#CategoryStatistics-typeOfStatistic" xmi:type="uml:Property">
+                  <ownedComment xmi:id="DiscoveryDataDescriptionStructure.CategoryStatistics-typeOfStatistic-ownedComment" xmi:uuid="https://w3id.org/cdif/data_structure/1.1/composite/xmi/#CategoryStatistics-typeOfStatistic-ownedComment" xmi:type="uml:Comment">
+                     <annotatedElement xmi:idref="DiscoveryDataDescriptionStructure.CategoryStatistics-typeOfStatistic"/>
                      <body>Documentation
 =============
 
@@ -13921,7 +13879,7 @@ Original
 
 Reference
 .........
-cdi:isComposedOf
+cdi:typeOfStatistic
 
 
 CDIF
@@ -13929,26 +13887,232 @@ CDIF
 
 Definition
 ..........
-Ordered list of cdi:ComponentPosition wrappers. Each wrapper carries cdi:indexes (an inline cdifInstanceVariable or @id-reference to one declared elsewhere in the dataset) and cdi:value (the integer position in the key, 0- or 1-based).
+Controlled-vocabulary entry naming the kind of statistic — e.g. mean, median, count, sum, stdDev.
 
 Scope
 .....
-cdif:isComposedOf - the per-category Statistics bundles.
+cdi:typeOfStatistic - kind of statistic (mean, median, count, ...).
 </body>
                   </ownedComment>
-                  <lowerValue xmi:id="DiscoveryDataDescriptionStructure.CategoryStatistics-isComposedOf-lowerValue" xmi:uuid="https://w3id.org/cdif/data_structure/1.1/composite/xmi/#CategoryStatistics-isComposedOf-lowerValue" xmi:type="uml:LiteralInteger">
-                     <value>1</value>
+                  <lowerValue xmi:id="DiscoveryDataDescriptionStructure.CategoryStatistics-typeOfStatistic-lowerValue" xmi:uuid="https://w3id.org/cdif/data_structure/1.1/composite/xmi/#CategoryStatistics-typeOfStatistic-lowerValue" xmi:type="uml:LiteralInteger">
+                     <value>0</value>
                   </lowerValue>
-                  <upperValue xmi:id="DiscoveryDataDescriptionStructure.CategoryStatistics-isComposedOf-upperValue" xmi:uuid="https://w3id.org/cdif/data_structure/1.1/composite/xmi/#CategoryStatistics-isComposedOf-upperValue" xmi:type="uml:LiteralUnlimitedNatural">
+                  <upperValue xmi:id="DiscoveryDataDescriptionStructure.CategoryStatistics-typeOfStatistic-upperValue" xmi:uuid="https://w3id.org/cdif/data_structure/1.1/composite/xmi/#CategoryStatistics-typeOfStatistic-upperValue" xmi:type="uml:LiteralInteger">
+                     <value>1</value>
+                  </upperValue>
+                  <name>typeOfStatistic</name>
+                  <type xmi:type="uml:PrimitiveType" href="http://www.eclipse.org/uml2/5.0.0/UML/PrimitiveTypes.xmi#String"/>
+               </ownedAttribute>
+               <ownedAttribute xmi:id="DiscoveryDataDescriptionStructure.CategoryStatistics-scale" xmi:uuid="https://w3id.org/cdif/data_structure/1.1/composite/xmi/#CategoryStatistics-scale" xmi:type="uml:Property">
+                  <ownedComment xmi:id="DiscoveryDataDescriptionStructure.CategoryStatistics-scale-ownedComment" xmi:uuid="https://w3id.org/cdif/data_structure/1.1/composite/xmi/#CategoryStatistics-scale-ownedComment" xmi:type="uml:Comment">
+                     <annotatedElement xmi:idref="DiscoveryDataDescriptionStructure.CategoryStatistics-scale"/>
+                     <body>Documentation
+=============
+
+Original
+--------
+
+Reference
+.........
+cdi:scale
+
+
+CDIF
+----
+
+Definition
+..........
+cdi:scale - measurement scale.
+</body>
+                  </ownedComment>
+                  <lowerValue xmi:id="DiscoveryDataDescriptionStructure.CategoryStatistics-scale-lowerValue" xmi:uuid="https://w3id.org/cdif/data_structure/1.1/composite/xmi/#CategoryStatistics-scale-lowerValue" xmi:type="uml:LiteralInteger">
+                     <value>0</value>
+                  </lowerValue>
+                  <upperValue xmi:id="DiscoveryDataDescriptionStructure.CategoryStatistics-scale-upperValue" xmi:uuid="https://w3id.org/cdif/data_structure/1.1/composite/xmi/#CategoryStatistics-scale-upperValue" xmi:type="uml:LiteralInteger">
+                     <value>1</value>
+                  </upperValue>
+                  <name>scale</name>
+                  <type xmi:type="uml:PrimitiveType" href="http://www.eclipse.org/uml2/5.0.0/UML/PrimitiveTypes.xmi#String"/>
+               </ownedAttribute>
+               <ownedAttribute xmi:id="DiscoveryDataDescriptionStructure.CategoryStatistics-typeOfNumericValue" xmi:uuid="https://w3id.org/cdif/data_structure/1.1/composite/xmi/#CategoryStatistics-typeOfNumericValue" xmi:type="uml:Property">
+                  <ownedComment xmi:id="DiscoveryDataDescriptionStructure.CategoryStatistics-typeOfNumericValue-ownedComment" xmi:uuid="https://w3id.org/cdif/data_structure/1.1/composite/xmi/#CategoryStatistics-typeOfNumericValue-ownedComment" xmi:type="uml:Comment">
+                     <annotatedElement xmi:idref="DiscoveryDataDescriptionStructure.CategoryStatistics-typeOfNumericValue"/>
+                     <body>Documentation
+=============
+
+Original
+--------
+
+Reference
+.........
+cdi:typeOfNumericValue
+
+
+CDIF
+----
+
+Definition
+..........
+The type of numeric value carried in cdif:content — decimal, float, or double.
+
+Scope
+.....
+cdi:typeOfNumericValue - kind of numeric value.
+</body>
+                  </ownedComment>
+                  <lowerValue xmi:id="DiscoveryDataDescriptionStructure.CategoryStatistics-typeOfNumericValue-lowerValue" xmi:uuid="https://w3id.org/cdif/data_structure/1.1/composite/xmi/#CategoryStatistics-typeOfNumericValue-lowerValue" xmi:type="uml:LiteralInteger">
+                     <value>0</value>
+                  </lowerValue>
+                  <upperValue xmi:id="DiscoveryDataDescriptionStructure.CategoryStatistics-typeOfNumericValue-upperValue" xmi:uuid="https://w3id.org/cdif/data_structure/1.1/composite/xmi/#CategoryStatistics-typeOfNumericValue-upperValue" xmi:type="uml:LiteralInteger">
+                     <value>1</value>
+                  </upperValue>
+                  <name>typeOfNumericValue</name>
+                  <type xmi:type="uml:PrimitiveType" href="http://www.eclipse.org/uml2/5.0.0/UML/PrimitiveTypes.xmi#String"/>
+               </ownedAttribute>
+               <ownedAttribute xmi:id="DiscoveryDataDescriptionStructure.CategoryStatistics-content" xmi:uuid="https://w3id.org/cdif/data_structure/1.1/composite/xmi/#CategoryStatistics-content" xmi:type="uml:Property">
+                  <ownedComment xmi:id="DiscoveryDataDescriptionStructure.CategoryStatistics-content-ownedComment" xmi:uuid="https://w3id.org/cdif/data_structure/1.1/composite/xmi/#CategoryStatistics-content-ownedComment" xmi:type="uml:Comment">
+                     <annotatedElement xmi:idref="DiscoveryDataDescriptionStructure.CategoryStatistics-content"/>
+                     <body>Documentation
+=============
+
+Original
+--------
+
+Reference
+.........
+cdi:content
+
+
+CDIF
+----
+
+Definition
+..........
+The value of the statistic expressed as a real number.
+
+Scope
+.....
+cdi:content - the measured value.
+</body>
+                  </ownedComment>
+                  <lowerValue xmi:id="DiscoveryDataDescriptionStructure.CategoryStatistics-content-lowerValue" xmi:uuid="https://w3id.org/cdif/data_structure/1.1/composite/xmi/#CategoryStatistics-content-lowerValue" xmi:type="uml:LiteralInteger">
+                     <value>0</value>
+                  </lowerValue>
+                  <upperValue xmi:id="DiscoveryDataDescriptionStructure.CategoryStatistics-content-upperValue" xmi:uuid="https://w3id.org/cdif/data_structure/1.1/composite/xmi/#CategoryStatistics-content-upperValue" xmi:type="uml:LiteralInteger">
+                     <value>1</value>
+                  </upperValue>
+                  <name>content</name>
+                  <type xmi:type="uml:PrimitiveType" href="http://www.eclipse.org/uml2/5.0.0/UML/PrimitiveTypes.xmi#String"/>
+               </ownedAttribute>
+               <ownedAttribute xmi:id="DiscoveryDataDescriptionStructure.CategoryStatistics-isWeighted" xmi:uuid="https://w3id.org/cdif/data_structure/1.1/composite/xmi/#CategoryStatistics-isWeighted" xmi:type="uml:Property">
+                  <ownedComment xmi:id="DiscoveryDataDescriptionStructure.CategoryStatistics-isWeighted-ownedComment" xmi:uuid="https://w3id.org/cdif/data_structure/1.1/composite/xmi/#CategoryStatistics-isWeighted-ownedComment" xmi:type="uml:Comment">
+                     <annotatedElement xmi:idref="DiscoveryDataDescriptionStructure.CategoryStatistics-isWeighted"/>
+                     <body>Documentation
+=============
+
+Original
+--------
+
+Reference
+.........
+cdi:isWeighted
+
+
+CDIF
+----
+
+Definition
+..........
+True if the statistic was computed using a weighting variable.
+
+Scope
+.....
+cdi:isWeighted - whether the statistic is weighted.
+</body>
+                  </ownedComment>
+                  <lowerValue xmi:id="DiscoveryDataDescriptionStructure.CategoryStatistics-isWeighted-lowerValue" xmi:uuid="https://w3id.org/cdif/data_structure/1.1/composite/xmi/#CategoryStatistics-isWeighted-lowerValue" xmi:type="uml:LiteralInteger">
+                     <value>0</value>
+                  </lowerValue>
+                  <upperValue xmi:id="DiscoveryDataDescriptionStructure.CategoryStatistics-isWeighted-upperValue" xmi:uuid="https://w3id.org/cdif/data_structure/1.1/composite/xmi/#CategoryStatistics-isWeighted-upperValue" xmi:type="uml:LiteralInteger">
+                     <value>1</value>
+                  </upperValue>
+                  <name>isWeighted</name>
+                  <type xmi:type="uml:PrimitiveType" href="http://www.eclipse.org/uml2/5.0.0/UML/PrimitiveTypes.xmi#Boolean"/>
+               </ownedAttribute>
+               <ownedAttribute xmi:id="DiscoveryDataDescriptionStructure.CategoryStatistics-computationBase" xmi:uuid="https://w3id.org/cdif/data_structure/1.1/composite/xmi/#CategoryStatistics-computationBase" xmi:type="uml:Property">
+                  <ownedComment xmi:id="DiscoveryDataDescriptionStructure.CategoryStatistics-computationBase-ownedComment" xmi:uuid="https://w3id.org/cdif/data_structure/1.1/composite/xmi/#CategoryStatistics-computationBase-ownedComment" xmi:type="uml:Comment">
+                     <annotatedElement xmi:idref="DiscoveryDataDescriptionStructure.CategoryStatistics-computationBase"/>
+                     <body>Documentation
+=============
+
+Original
+--------
+
+Reference
+.........
+cdi:computationBase
+
+
+CDIF
+----
+
+Definition
+..........
+The cases included in determining the statistic — Total (all cases, valid and missing), ValidOnly (valid values only), MissingOnly (invalid cases only).
+
+Scope
+.....
+cdi:computationBase - basis of computation (e.g. population, sample).
+</body>
+                  </ownedComment>
+                  <lowerValue xmi:id="DiscoveryDataDescriptionStructure.CategoryStatistics-computationBase-lowerValue" xmi:uuid="https://w3id.org/cdif/data_structure/1.1/composite/xmi/#CategoryStatistics-computationBase-lowerValue" xmi:type="uml:LiteralInteger">
+                     <value>0</value>
+                  </lowerValue>
+                  <upperValue xmi:id="DiscoveryDataDescriptionStructure.CategoryStatistics-computationBase-upperValue" xmi:uuid="https://w3id.org/cdif/data_structure/1.1/composite/xmi/#CategoryStatistics-computationBase-upperValue" xmi:type="uml:LiteralInteger">
+                     <value>1</value>
+                  </upperValue>
+                  <name>computationBase</name>
+                  <type xmi:type="uml:PrimitiveType" href="http://www.eclipse.org/uml2/5.0.0/UML/PrimitiveTypes.xmi#String"/>
+               </ownedAttribute>
+               <ownedAttribute xmi:id="DiscoveryDataDescriptionStructure.CategoryStatistics-appliesTo" xmi:uuid="https://w3id.org/cdif/data_structure/1.1/composite/xmi/#CategoryStatistics-appliesTo" xmi:type="uml:Property">
+                  <ownedComment xmi:id="DiscoveryDataDescriptionStructure.CategoryStatistics-appliesTo-ownedComment" xmi:uuid="https://w3id.org/cdif/data_structure/1.1/composite/xmi/#CategoryStatistics-appliesTo-ownedComment" xmi:type="uml:Comment">
+                     <annotatedElement xmi:idref="DiscoveryDataDescriptionStructure.CategoryStatistics-appliesTo"/>
+                     <body>Documentation
+=============
+
+Original
+--------
+
+Reference
+.........
+cdif:appliesTo
+
+
+CDIF
+----
+
+Definition
+..........
+CDIF addition (not in canonical DDI-CDI): the InstanceVariable(s) this Statistics bundle summarizes — the per-bundle "what these numbers describe" link. Used **only** when this Statistics bundle sits inside a StatisticsCollection that indexes more than one variable, to disambiguate which variable each bundle describes. It MUST NOT appear on a Statistics bundle attached at Dataset level via `cdif:statistics`; per-variable stats belong under `schema:variableMeasured[i].cdif:isDescribedByStatisticsCollection` (the direct JSON mapping of the DDI-CDI `InstanceVariable.isDescribedBy` association).
+
+Scope
+.....
+cdif:appliesTo - the InstanceVariable(s) this Statistics bundle describes.
+</body>
+                  </ownedComment>
+                  <lowerValue xmi:id="DiscoveryDataDescriptionStructure.CategoryStatistics-appliesTo-lowerValue" xmi:uuid="https://w3id.org/cdif/data_structure/1.1/composite/xmi/#CategoryStatistics-appliesTo-lowerValue" xmi:type="uml:LiteralInteger">
+                     <value>0</value>
+                  </lowerValue>
+                  <upperValue xmi:id="DiscoveryDataDescriptionStructure.CategoryStatistics-appliesTo-upperValue" xmi:uuid="https://w3id.org/cdif/data_structure/1.1/composite/xmi/#CategoryStatistics-appliesTo-upperValue" xmi:type="uml:LiteralUnlimitedNatural">
                      <value>*</value>
                   </upperValue>
-                  <name>isComposedOf</name>
-                  <type xmi:idref="DiscoveryDataDescriptionStructure.Statistics"/>
-                  <association xmi:idref="DiscoveryDataDescriptionStructure.CategoryStatistics_isComposedOf_Statistics"/>
+                  <name>appliesTo</name>
+                  <type xmi:idref="DiscoveryDataDescriptionStructure.InstanceVariable"/>
+                  <association xmi:idref="DiscoveryDataDescriptionStructure.CategoryStatistics_appliesTo_InstanceVariable"/>
                </ownedAttribute>
-               <ownedAttribute xmi:id="DiscoveryDataDescriptionStructure.CategoryStatistics-for" xmi:uuid="https://w3id.org/cdif/data_structure/1.1/composite/xmi/#CategoryStatistics-for" xmi:type="uml:Property">
-                  <ownedComment xmi:id="DiscoveryDataDescriptionStructure.CategoryStatistics-for-ownedComment" xmi:uuid="https://w3id.org/cdif/data_structure/1.1/composite/xmi/#CategoryStatistics-for-ownedComment" xmi:type="uml:Comment">
-                     <annotatedElement xmi:idref="DiscoveryDataDescriptionStructure.CategoryStatistics-for"/>
+               <ownedAttribute xmi:id="DiscoveryDataDescriptionStructure.CategoryStatistics-hasWeight" xmi:uuid="https://w3id.org/cdif/data_structure/1.1/composite/xmi/#CategoryStatistics-hasWeight" xmi:type="uml:Property">
+                  <ownedComment xmi:id="DiscoveryDataDescriptionStructure.CategoryStatistics-hasWeight-ownedComment" xmi:uuid="https://w3id.org/cdif/data_structure/1.1/composite/xmi/#CategoryStatistics-hasWeight-ownedComment" xmi:type="uml:Comment">
+                     <annotatedElement xmi:idref="DiscoveryDataDescriptionStructure.CategoryStatistics-hasWeight"/>
                      <body>Documentation
 =============
 
@@ -13957,7 +14121,7 @@ Original
 
 Reference
 .........
-cdif:for
+cdif:hasWeight
 
 
 CDIF
@@ -13965,22 +14129,22 @@ CDIF
 
 Definition
 ..........
-The Category this CategoryStatistics is for (inline Category node or an @id-reference).
+The InstanceVariable whose values were used as weights when computing the Statistic entries, as an @id reference to a variable declared in schema:variableMeasured (review IG-1.4-hasWeight).
 
 Scope
 .....
-cdif:for - the Category that this set of statistics is for.
+cdif:hasWeight - the InstanceVariable whose values were used as weights.
 </body>
                   </ownedComment>
-                  <lowerValue xmi:id="DiscoveryDataDescriptionStructure.CategoryStatistics-for-lowerValue" xmi:uuid="https://w3id.org/cdif/data_structure/1.1/composite/xmi/#CategoryStatistics-for-lowerValue" xmi:type="uml:LiteralInteger">
-                     <value>1</value>
+                  <lowerValue xmi:id="DiscoveryDataDescriptionStructure.CategoryStatistics-hasWeight-lowerValue" xmi:uuid="https://w3id.org/cdif/data_structure/1.1/composite/xmi/#CategoryStatistics-hasWeight-lowerValue" xmi:type="uml:LiteralInteger">
+                     <value>0</value>
                   </lowerValue>
-                  <upperValue xmi:id="DiscoveryDataDescriptionStructure.CategoryStatistics-for-upperValue" xmi:uuid="https://w3id.org/cdif/data_structure/1.1/composite/xmi/#CategoryStatistics-for-upperValue" xmi:type="uml:LiteralInteger">
+                  <upperValue xmi:id="DiscoveryDataDescriptionStructure.CategoryStatistics-hasWeight-upperValue" xmi:uuid="https://w3id.org/cdif/data_structure/1.1/composite/xmi/#CategoryStatistics-hasWeight-upperValue" xmi:type="uml:LiteralInteger">
                      <value>1</value>
                   </upperValue>
-                  <name>for</name>
-                  <type xmi:idref="DiscoveryDataDescriptionStructure.Category"/>
-                  <association xmi:idref="DiscoveryDataDescriptionStructure.CategoryStatistics_for_Category"/>
+                  <name>hasWeight</name>
+                  <type xmi:idref="DiscoveryDataDescriptionStructure.InstanceVariable"/>
+                  <association xmi:idref="DiscoveryDataDescriptionStructure.CategoryStatistics_hasWeight_InstanceVariable"/>
                </ownedAttribute>
             </packagedElement>
             <packagedElement xmi:id="DiscoveryDataDescriptionStructure.StatisticsCollection" xmi:uuid="https://w3id.org/cdif/data_structure/1.1/composite/xmi/#StatisticsCollection" xmi:type="uml:Class">
@@ -14016,11 +14180,11 @@ CDIF
 
 Definition
 ..........
-Groups one or more Statistics nodes for an instance variable. A typical use is a dataset-level collection holding row-count / mean / stddev Statistics for each measured variable.
+Groups one or more Statistics or CategoryStatistics nodes for an instance variable. A typical use is a collection holding count / mean / stddev Statistics for a variable, with a CategoryStatistics for each category of its values.
 
 Scope
 .....
-Named collection of Statistics / CategoryStatistics. cdif:isComposedOf lists the contents; cdif:indexedBy lists the InstanceVariables the collection is indexed by.
+Collection of Statistics and CategoryStatistics nodes for an instance variable. cdif:hasStatistics lists the members; cdif:indexedBy lists the InstanceVariables the collection is indexed by.
 </body>
                </ownedComment>
                <name>StatisticsCollection</name>
@@ -14079,7 +14243,7 @@ Original
 
 Reference
 .........
-cdi:has_Statistics
+cdif:hasStatistics
 
 
 CDIF
@@ -14087,7 +14251,7 @@ CDIF
 
 Definition
 ..........
-cdi:has_Statistics - the Statistics bundles in the collection.
+cdif:hasStatistics - the Statistics and CategoryStatistics nodes in the collection.
 </body>
                   </ownedComment>
                   <lowerValue xmi:id="DiscoveryDataDescriptionStructure.StatisticsCollection-has-lowerValue" xmi:uuid="https://w3id.org/cdif/data_structure/1.1/composite/xmi/#StatisticsCollection-has-lowerValue" xmi:type="uml:LiteralInteger">
@@ -14119,7 +14283,7 @@ CDIF
 
 Definition
 ..........
-CDIF addition (not in canonical DDI-CDI): the InstanceVariable(s) the contained Statistics index — the collection-level coordinate space. Marks the collection as per-variable-scoped: a StatisticsCollection carrying `cdif:indexedBy` MUST be attached via `schema:variableMeasured[i].cdif:isDescribedBy_StatisticsCollection` on one of the indexed variables, NOT at Dataset level via `cdif:statistics` (which is reserved for genuinely dataset-scope aggregates like row count).
+CDIF addition (not in canonical DDI-CDI): the InstanceVariable(s) the contained Statistics index — the collection-level coordinate space. Marks the collection as per-variable-scoped: a StatisticsCollection carrying `cdif:indexedBy` MUST be attached via `schema:variableMeasured[i].cdif:isDescribedByStatisticsCollection` on one of the indexed variables, NOT at Dataset level via `cdif:statistics` (which is reserved for genuinely dataset-scope aggregates like row count).
 
 Scope
 .....
@@ -14135,133 +14299,6 @@ cdif:indexedBy - the InstanceVariable(s) the collection is indexed by.
                   <name>indexedBy</name>
                   <type xmi:idref="DiscoveryDataDescriptionStructure.InstanceVariable"/>
                   <association xmi:idref="DiscoveryDataDescriptionStructure.StatisticsCollection_indexedBy_InstanceVariable"/>
-               </ownedAttribute>
-            </packagedElement>
-            <packagedElement xmi:id="DiscoveryDataDescriptionStructure.Category" xmi:uuid="https://w3id.org/cdif/data_structure/1.1/composite/xmi/#Category" xmi:type="uml:Class">
-               <ownedComment xmi:id="DiscoveryDataDescriptionStructure.Category-ownedComment" xmi:uuid="https://w3id.org/cdif/data_structure/1.1/composite/xmi/#Category-ownedComment" xmi:type="uml:Comment">
-                  <annotatedElement xmi:idref="DiscoveryDataDescriptionStructure.Category"/>
-                  <body>Documentation
-=============
-
-Original
---------
-
-Reference
-.........
-cdi:Category
-
-Definition
-..........
-Definition 
-============ 
-Concept whose role is to define and measure a characteristic.  
-
-Examples 
-========== 
-The category "Male" is used to define or measure "Sex" or "Gender", which are characteristics. In turn, they are also variables. "Extremely Satisfied" is a category in an agreement scale. This can be used for many kinds of variables.  
-
-
-Explanatory notes 
-=================== 
-A category is a concept, typically associated with a code in the representation of a variable value. Categories are most often used in the allowed values for qualitative, i.e., nominal and ordinal, variables. A set of categories, say "Male" and "Female" for characteristics "Sex" or "Gender," helps define those characteristics. For describing location of measurement station, you might have categories "Urban", "Suburban", "Rural", etc.
-
-
-CDIF
-----
-
-Definition
-..........
-A category value (cdi:Category) used to label per-category statistics breakdowns. Identified by @id and an optional value/label.
-</body>
-               </ownedComment>
-               <name>Category</name>
-               <ownedAttribute xmi:id="DiscoveryDataDescriptionStructure.Category-identifier" xmi:uuid="https://w3id.org/cdif/data_structure/1.1/composite/xmi/#Category-identifier" xmi:type="uml:Property">
-                  <ownedComment xmi:id="DiscoveryDataDescriptionStructure.Category-identifier-ownedComment" xmi:uuid="https://w3id.org/cdif/data_structure/1.1/composite/xmi/#Category-identifier-ownedComment" xmi:type="uml:Comment">
-                     <annotatedElement xmi:idref="DiscoveryDataDescriptionStructure.Category-identifier"/>
-                     <body>Documentation
-=============
-
-Original
---------
-
-Reference
-.........
-schema:identifier
-
-Definition
-..........
-The identifier property represents any kind of identifier for any kind of [[Thing]], such as ISBNs, GTIN codes, UUIDs etc. Schema.org provides dedicated properties for representing many of these, either as textual strings or as URL (URI) links. See [background notes](/docs/datamodel.html#identifierBg) for more details.
-
-Scope
-.....
-Domain: Thing (https://schema.org/Thing).
-Range: PropertyValue (https://schema.org/PropertyValue), Text (https://schema.org/Text), URL (https://schema.org/URL).
-
-
-CDIF
-----
-
-Definition
-..........
-The primary identifier for the dataset; other identifiers should be listed in the sameAs field. Schema.org has three ways of encoding identifiers-- a text description, a URL, or by using the schema:PropertyValue field. The Science on Schema.org guidance strongly recommends using the PropertyValue approach. see https://github.com/ESIPFed/science-on-schema.org   .... Dataset.md#identifier.  Ideally, for any given data provided they would provide identifiers either all as strings or all as identifier_type.
-
-Scope
-.....
-@id.
-</body>
-                  </ownedComment>
-                  <lowerValue xmi:id="DiscoveryDataDescriptionStructure.Category-identifier-lowerValue" xmi:uuid="https://w3id.org/cdif/data_structure/1.1/composite/xmi/#Category-identifier-lowerValue" xmi:type="uml:LiteralInteger">
-                     <value>0</value>
-                  </lowerValue>
-                  <upperValue xmi:id="DiscoveryDataDescriptionStructure.Category-identifier-upperValue" xmi:uuid="https://w3id.org/cdif/data_structure/1.1/composite/xmi/#Category-identifier-upperValue" xmi:type="uml:LiteralInteger">
-                     <value>1</value>
-                  </upperValue>
-                  <name>identifier</name>
-                  <type xmi:idref="DiscoveryDataDescriptionStructure.XsdAnyUri"/>
-               </ownedAttribute>
-               <ownedAttribute xmi:id="DiscoveryDataDescriptionStructure.Category-name" xmi:uuid="https://w3id.org/cdif/data_structure/1.1/composite/xmi/#Category-name" xmi:type="uml:Property">
-                  <ownedComment xmi:id="DiscoveryDataDescriptionStructure.Category-name-ownedComment" xmi:uuid="https://w3id.org/cdif/data_structure/1.1/composite/xmi/#Category-name-ownedComment" xmi:type="uml:Comment">
-                     <annotatedElement xmi:idref="DiscoveryDataDescriptionStructure.Category-name"/>
-                     <body>Documentation
-=============
-
-Original
---------
-
-Reference
-.........
-schema:name
-
-Definition
-..........
-The name of the item.
-
-Scope
-.....
-Domain: Thing (https://schema.org/Thing).
-Range: Text (https://schema.org/Text).
-
-
-CDIF
-----
-
-Definition
-..........
-A descriptive name of a dataset (e.g., 'Snow depth in Northern Hemisphere'). The name should uniquely identify the described resource for human use, in the scope of the metadata catalog containing this metadata record.
-
-Scope
-.....
-schema:name - category label.
-</body>
-                  </ownedComment>
-                  <lowerValue xmi:id="DiscoveryDataDescriptionStructure.Category-name-lowerValue" xmi:uuid="https://w3id.org/cdif/data_structure/1.1/composite/xmi/#Category-name-lowerValue" xmi:type="uml:LiteralInteger">
-                     <value>0</value>
-                  </lowerValue>
-                  <upperValue xmi:id="DiscoveryDataDescriptionStructure.Category-name-upperValue" xmi:uuid="https://w3id.org/cdif/data_structure/1.1/composite/xmi/#Category-name-upperValue" xmi:type="uml:LiteralInteger">
-                     <value>1</value>
-                  </upperValue>
-                  <name>name</name>
-                  <type xmi:type="uml:PrimitiveType" href="http://www.eclipse.org/uml2/5.0.0/UML/PrimitiveTypes.xmi#String"/>
                </ownedAttribute>
             </packagedElement>
             <packagedElement xmi:id="DiscoveryDataDescriptionStructure.DataStructure" xmi:uuid="https://w3id.org/cdif/data_structure/1.1/composite/xmi/#DataStructure" xmi:type="uml:Class">
@@ -14559,7 +14596,7 @@ CDIF
 
 Definition
 ..........
-Primary key of the dataset: a cdif:Key whose cdif:isComposedOf is an ordered list of cdi:InstanceVariables (from schema:variableMeasured) that uniquely identify each data instance.
+Primary key of the dataset: a cdif:PrimaryKey whose cdif:isComposedOf is an ordered list of cdi:InstanceVariables (from schema:variableMeasured) that uniquely identify each data instance.
 
 Scope
 .....
@@ -14595,6 +14632,10 @@ CDIF
 
 Definition
 ..........
+Variables whose values identify records in a different dataset.
+
+Scope
+.....
 cdi:has_ForeignKey - foreign keys on the general DataStructure variant.
 </body>
                   </ownedComment>
@@ -14812,7 +14853,7 @@ CDIF
 
 Definition
 ..........
-Primary key of the dataset: a cdif:Key whose cdif:isComposedOf is an ordered list of cdi:InstanceVariables (from schema:variableMeasured) that uniquely identify each data instance.
+Primary key of the dataset: a cdif:PrimaryKey whose cdif:isComposedOf is an ordered list of cdi:InstanceVariables (from schema:variableMeasured) that uniquely identify each data instance.
 
 Scope
 .....
@@ -14848,6 +14889,10 @@ CDIF
 
 Definition
 ..........
+Variables whose values identify records in a different dataset.
+
+Scope
+.....
 cdi:has_ForeignKey - foreign keys on a dimensional structure.
 </body>
                   </ownedComment>
@@ -15065,7 +15110,7 @@ CDIF
 
 Definition
 ..........
-Primary key of the dataset: a cdif:Key whose cdif:isComposedOf is an ordered list of cdi:InstanceVariables (from schema:variableMeasured) that uniquely identify each data instance.
+Primary key of the dataset: a cdif:PrimaryKey whose cdif:isComposedOf is an ordered list of cdi:InstanceVariables (from schema:variableMeasured) that uniquely identify each data instance.
 
 Scope
 .....
@@ -15254,7 +15299,7 @@ CDIF
 
 Definition
 ..........
-Primary key of the dataset: a cdif:Key whose cdif:isComposedOf is an ordered list of cdi:InstanceVariables (from schema:variableMeasured) that uniquely identify each data instance.
+Primary key of the dataset: a cdif:PrimaryKey whose cdif:isComposedOf is an ordered list of cdi:InstanceVariables (from schema:variableMeasured) that uniquely identify each data instance.
 
 Scope
 .....
@@ -15290,6 +15335,10 @@ CDIF
 
 Definition
 ..........
+Variables whose values identify records in a different dataset.
+
+Scope
+.....
 cdi:has_ForeignKey - foreign keys on a wide structure.
 </body>
                   </ownedComment>
@@ -15583,6 +15632,10 @@ CDIF
 
 Definition
 ..........
+Members common to every data structure component. Composed into each component below with allOf; not a component type in its own right, and not a branch of this schema's root anyOf.
+
+Scope
+.....
 Abstract supertype of the component types defined by a RepresentedVariable (Identifier / Measure / Attribute / Dimension / VariableValue). Target of the generic cdi:has_DataStructureComponent and DataStructureComponent_isDefinedBy_RepresentedVariable; concrete subtypes generalize it.
 </body>
                </ownedComment>
@@ -15929,7 +15982,7 @@ CDIF
 
 Definition
 ..........
-reference to an instance variable defined for this dataset
+Reference to the instance variable, defined for this dataset, that this attribute variable qualifies. For Data Description records with no data structure; within a structure, the cdi:AttributeComponent's cdif:qualifies governs, and this should agree with it (review G5).
 
 Scope
 .....
@@ -16346,7 +16399,7 @@ CDIF
 
 Definition
 ..........
-Role of a set of data structure components for content referencing purposes
+A set of variables whose values reference a primary key elsewhere. cdif:, not cdi:, throughout: this is a CDIF simplification, not the DDI-CDI shape. DDI-CDI composes a foreign key from cdi:ForeignKeyComponent nodes, each with cdi:correspondsTo and cdi:references; this form composes the variables directly, each carrying cdif:position. The prefix is what makes that divergence visible, and it matches the sibling cdif:PrimaryKey. Until 2026-09-05 the definition required 'cdif:isComposedOf' while declaring 'cdi:isComposedOf', so it could only be satisfied by an undeclared and therefore unconstrained property.
 
 Scope
 .....
@@ -16417,7 +16470,7 @@ CDIF
 
 Definition
 ..........
-Ordered list of cdi:ComponentPosition wrappers. Each wrapper carries cdi:indexes (an inline cdifInstanceVariable or @id-reference to one declared elsewhere in the dataset) and cdi:value (the integer position in the key, 0- or 1-based).
+Ordered list of 'cdi:ComponentPosition' wrappers. Each wrapper carries 'cdif:indexes' (an @id-reference to a 'cdi:InstanceVariable' declared elsewhere in the dataset) and 'cdif:value' (the 1-based integer position in the key).
 
 Scope
 .....
@@ -16740,10 +16793,6 @@ CDIF
 
 Definition
 ..........
-Essentially the same as schema:propertyID. References to concepts that this variable measures or represents. When the dataset's distribution carries cdi:isStructuredBy (CDIF Data Structure profile), cdif:uses references the RepresentedVariable that supplies the represented-variable-level properties below, which are then NOT duplicated on the InstanceVariable.
-
-Scope
-.....
 cdif:uses - concept or term reference(s) for what this RepresentedVariable measures or represents. The value type is the CdifConceptOrTerm union (skos:Concept | schema:DefinedTerm | string shorthand).
 </body>
                   </ownedComment>
@@ -17881,41 +17930,32 @@ cdif:takesValuesFrom - controlled-vocabulary codelist for the descriptor values.
             </ownedEnd>
             <memberEnd xmi:idref="DiscoveryDataDescriptionStructure.Statistics_hasWeight_InstanceVariable-InstanceVariableEnd"/>
          </packagedElement>
-         <packagedElement xmi:id="DiscoveryDataDescriptionStructure.Statistics_has_CategoryStatistics" xmi:uuid="https://w3id.org/cdif/data_structure/1.1/composite/xmi/#Statistics_has_CategoryStatistics" xmi:type="uml:Association">
-            <name>Statistics_has_CategoryStatistics</name>
-            <memberEnd xmi:idref="DiscoveryDataDescriptionStructure.Statistics-has"/>
-            <ownedEnd xmi:id="DiscoveryDataDescriptionStructure.Statistics_has_CategoryStatistics-CategoryStatisticsEnd" xmi:uuid="https://w3id.org/cdif/data_structure/1.1/composite/xmi/#Statistics_has_CategoryStatistics-CategoryStatisticsEnd" xmi:type="uml:Property">
-               <type xmi:idref="DiscoveryDataDescriptionStructure.CategoryStatistics"/>
-               <association xmi:idref="DiscoveryDataDescriptionStructure.Statistics_has_CategoryStatistics"/>
-            </ownedEnd>
-            <memberEnd xmi:idref="DiscoveryDataDescriptionStructure.Statistics_has_CategoryStatistics-CategoryStatisticsEnd"/>
-         </packagedElement>
-         <packagedElement xmi:id="DiscoveryDataDescriptionStructure.Statistics_has_Statistics" xmi:uuid="https://w3id.org/cdif/data_structure/1.1/composite/xmi/#Statistics_has_Statistics" xmi:type="uml:Association">
-            <name>Statistics_has_Statistics</name>
-            <memberEnd xmi:idref="DiscoveryDataDescriptionStructure.Statistics-has-Statistics"/>
-            <ownedEnd xmi:id="DiscoveryDataDescriptionStructure.Statistics_has_Statistics-StatisticsEnd" xmi:uuid="https://w3id.org/cdif/data_structure/1.1/composite/xmi/#Statistics_has_Statistics-StatisticsEnd" xmi:type="uml:Property">
-               <type xmi:idref="DiscoveryDataDescriptionStructure.Statistics"/>
-               <association xmi:idref="DiscoveryDataDescriptionStructure.Statistics_has_Statistics"/>
-            </ownedEnd>
-            <memberEnd xmi:idref="DiscoveryDataDescriptionStructure.Statistics_has_Statistics-StatisticsEnd"/>
-         </packagedElement>
-         <packagedElement xmi:id="DiscoveryDataDescriptionStructure.CategoryStatistics_isComposedOf_Statistics" xmi:uuid="https://w3id.org/cdif/data_structure/1.1/composite/xmi/#CategoryStatistics_isComposedOf_Statistics" xmi:type="uml:Association">
-            <name>CategoryStatistics_isComposedOf_Statistics</name>
-            <memberEnd xmi:idref="DiscoveryDataDescriptionStructure.CategoryStatistics-isComposedOf"/>
-            <ownedEnd xmi:id="DiscoveryDataDescriptionStructure.CategoryStatistics_isComposedOf_Statistics-StatisticsEnd" xmi:uuid="https://w3id.org/cdif/data_structure/1.1/composite/xmi/#CategoryStatistics_isComposedOf_Statistics-StatisticsEnd" xmi:type="uml:Property">
-               <type xmi:idref="DiscoveryDataDescriptionStructure.Statistics"/>
-               <association xmi:idref="DiscoveryDataDescriptionStructure.CategoryStatistics_isComposedOf_Statistics"/>
-            </ownedEnd>
-            <memberEnd xmi:idref="DiscoveryDataDescriptionStructure.CategoryStatistics_isComposedOf_Statistics-StatisticsEnd"/>
-         </packagedElement>
-         <packagedElement xmi:id="DiscoveryDataDescriptionStructure.CategoryStatistics_for_Category" xmi:uuid="https://w3id.org/cdif/data_structure/1.1/composite/xmi/#CategoryStatistics_for_Category" xmi:type="uml:Association">
-            <name>CategoryStatistics_for_Category</name>
+         <packagedElement xmi:id="DiscoveryDataDescriptionStructure.CategoryStatistics_for_CdifConceptOrTermOrString" xmi:uuid="https://w3id.org/cdif/data_structure/1.1/composite/xmi/#CategoryStatistics_for_CdifConceptOrTermOrString" xmi:type="uml:Association">
+            <name>CategoryStatistics_for_CdifConceptOrTermOrString</name>
             <memberEnd xmi:idref="DiscoveryDataDescriptionStructure.CategoryStatistics-for"/>
-            <ownedEnd xmi:id="DiscoveryDataDescriptionStructure.CategoryStatistics_for_Category-CategoryEnd" xmi:uuid="https://w3id.org/cdif/data_structure/1.1/composite/xmi/#CategoryStatistics_for_Category-CategoryEnd" xmi:type="uml:Property">
-               <type xmi:idref="DiscoveryDataDescriptionStructure.Category"/>
-               <association xmi:idref="DiscoveryDataDescriptionStructure.CategoryStatistics_for_Category"/>
+            <ownedEnd xmi:id="DiscoveryDataDescriptionStructure.CategoryStatistics_for_CdifConceptOrTermOrString-CdifConceptOrTermOrStringEnd" xmi:uuid="https://w3id.org/cdif/data_structure/1.1/composite/xmi/#CategoryStatistics_for_CdifConceptOrTermOrString-CdifConceptOrTermOrStringEnd" xmi:type="uml:Property">
+               <type xmi:idref="DiscoveryDataDescriptionStructure.CdifConceptOrTermOrString"/>
+               <association xmi:idref="DiscoveryDataDescriptionStructure.CategoryStatistics_for_CdifConceptOrTermOrString"/>
             </ownedEnd>
-            <memberEnd xmi:idref="DiscoveryDataDescriptionStructure.CategoryStatistics_for_Category-CategoryEnd"/>
+            <memberEnd xmi:idref="DiscoveryDataDescriptionStructure.CategoryStatistics_for_CdifConceptOrTermOrString-CdifConceptOrTermOrStringEnd"/>
+         </packagedElement>
+         <packagedElement xmi:id="DiscoveryDataDescriptionStructure.CategoryStatistics_appliesTo_InstanceVariable" xmi:uuid="https://w3id.org/cdif/data_structure/1.1/composite/xmi/#CategoryStatistics_appliesTo_InstanceVariable" xmi:type="uml:Association">
+            <name>CategoryStatistics_appliesTo_InstanceVariable</name>
+            <memberEnd xmi:idref="DiscoveryDataDescriptionStructure.CategoryStatistics-appliesTo"/>
+            <ownedEnd xmi:id="DiscoveryDataDescriptionStructure.CategoryStatistics_appliesTo_InstanceVariable-InstanceVariableEnd" xmi:uuid="https://w3id.org/cdif/data_structure/1.1/composite/xmi/#CategoryStatistics_appliesTo_InstanceVariable-InstanceVariableEnd" xmi:type="uml:Property">
+               <type xmi:idref="DiscoveryDataDescriptionStructure.InstanceVariable"/>
+               <association xmi:idref="DiscoveryDataDescriptionStructure.CategoryStatistics_appliesTo_InstanceVariable"/>
+            </ownedEnd>
+            <memberEnd xmi:idref="DiscoveryDataDescriptionStructure.CategoryStatistics_appliesTo_InstanceVariable-InstanceVariableEnd"/>
+         </packagedElement>
+         <packagedElement xmi:id="DiscoveryDataDescriptionStructure.CategoryStatistics_hasWeight_InstanceVariable" xmi:uuid="https://w3id.org/cdif/data_structure/1.1/composite/xmi/#CategoryStatistics_hasWeight_InstanceVariable" xmi:type="uml:Association">
+            <name>CategoryStatistics_hasWeight_InstanceVariable</name>
+            <memberEnd xmi:idref="DiscoveryDataDescriptionStructure.CategoryStatistics-hasWeight"/>
+            <ownedEnd xmi:id="DiscoveryDataDescriptionStructure.CategoryStatistics_hasWeight_InstanceVariable-InstanceVariableEnd" xmi:uuid="https://w3id.org/cdif/data_structure/1.1/composite/xmi/#CategoryStatistics_hasWeight_InstanceVariable-InstanceVariableEnd" xmi:type="uml:Property">
+               <type xmi:idref="DiscoveryDataDescriptionStructure.InstanceVariable"/>
+               <association xmi:idref="DiscoveryDataDescriptionStructure.CategoryStatistics_hasWeight_InstanceVariable"/>
+            </ownedEnd>
+            <memberEnd xmi:idref="DiscoveryDataDescriptionStructure.CategoryStatistics_hasWeight_InstanceVariable-InstanceVariableEnd"/>
          </packagedElement>
          <packagedElement xmi:id="DiscoveryDataDescriptionStructure.StatisticsCollection_has_Statistics" xmi:uuid="https://w3id.org/cdif/data_structure/1.1/composite/xmi/#StatisticsCollection_has_Statistics" xmi:type="uml:Association">
             <name>StatisticsCollection_has_Statistics</name>

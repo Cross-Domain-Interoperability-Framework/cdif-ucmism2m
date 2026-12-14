@@ -202,6 +202,10 @@ CDIF
 
 Definition
 ..........
+identifier for person, recommend ORCID
+
+Scope
+.....
 @id - URI identifier for this concept scheme.
 </body>
                   </ownedComment>
@@ -354,7 +358,7 @@ CDIF
 
 Definition
 ..........
-Classification code or notation for this concept scheme.
+Classification code or notation for this concept scheme. One value or an array.
 
 Scope
 .....
@@ -526,7 +530,7 @@ CDIF
 
 Definition
 ..........
-Top-level concepts in this scheme. Each item is a skos:Concept (inline or @id reference).
+Top-level concepts in this scheme. Each is an embedded skos:Concept, never an @id reference, because the scheme document lists its concepts here rather than in a @graph. One concept or an array.
 
 Scope
 .....
@@ -599,6 +603,10 @@ CDIF
 
 Definition
 ..........
+identifier for person, recommend ORCID
+
+Scope
+.....
 @id - URI identifier for this concept.
 </body>
                   </ownedComment>
@@ -634,7 +642,7 @@ CDIF
 
 Definition
 ..........
-Preferred lexical label for the concept scheme. A single string, a single language-tagged value, or an array of language-tagged values. Each language should appear at most once.
+Preferred lexical label for this concept. A single string, a single language-tagged value, or an array of language-tagged values. Each language should appear at most once.
 
 Scope
 .....
@@ -673,7 +681,7 @@ CDIF
 
 Definition
 ..........
-Classification code or notation for this concept scheme.
+Classification code for this concept within a scheme (a single notation string, consistent with CdifCodelistConcept).
 
 Scope
 .....
@@ -712,7 +720,7 @@ CDIF
 
 Definition
 ..........
-Formal explanation of the meaning or purpose of this concept scheme.
+Formal explanation of the meaning of this concept.
 
 Scope
 .....
@@ -751,7 +759,7 @@ CDIF
 
 Definition
 ..........
-General note about the concept scheme.
+General note about this concept.
 
 Scope
 .....
@@ -834,7 +842,7 @@ CDIF
 
 Definition
 ..........
-Broader (parent) concepts in the hierarchy. Items are inline concept objects or @id references.
+Broader (parent) concepts in the hierarchy. Items are inline concept objects or @id references. One value or an array.
 
 Scope
 .....
@@ -874,7 +882,7 @@ CDIF
 
 Definition
 ..........
-Narrower (child) concepts in the hierarchy. Items are inline concept objects or @id references.
+Narrower (child) concepts in the hierarchy. Items are inline concept objects or @id references. One value or an array.
 
 Scope
 .....
@@ -1023,6 +1031,10 @@ CDIF
 
 Definition
 ..........
+What this term is about, or the part it plays in the record, as EITHER a plain string OR an object reference ({"@id": "&lt;uri&gt;"}). schema.org lists schema:DefinedTerm in the domain of schema:about. In CDIF records it marks where a keyword came from when that is not the dataset's own description: for example 'DCATtheme' for a keyword taken from dcat:theme, or 'portal level value' for one that describes the source portal and not the dataset.
+
+Scope
+.....
 schema:about - @id back-pointer to the ConceptScheme this CatalogRecord describes (closes the schema:subjectOf round-trip).
 </body>
                   </ownedComment>
